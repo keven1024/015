@@ -31,10 +31,9 @@ type FeatureConfigKey string
 type FeaturesConfig map[FeatureConfigKey]any
 
 const (
-	FeatureConfigKeyFileShare         FeatureConfigKey = "file-share"
-	FeatureConfigKeyTextShare         FeatureConfigKey = "text-share"
-	FeatureConfigKeyFileImageCompress FeatureConfigKey = "file-image-compress"
-	FeatureConfigKeyFileImageConvert  FeatureConfigKey = "file-image-convert"
+	FeatureConfigKeyFileShare        FeatureConfigKey = "file-share"
+	FeatureConfigKeyTextShare        FeatureConfigKey = "text-share"
+	FeatureConfigKeyFileImageConvert FeatureConfigKey = "file-image-convert"
 )
 
 type FeatureConfigBaseValue struct {
