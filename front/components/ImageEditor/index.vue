@@ -2,12 +2,10 @@
 import { LoaderCircle } from '@lucide/vue'
 import type { Texture } from 'pixi.js'
 import { useAsyncState } from '@vueuse/core'
-import type { PixiExpose } from '@/components/Pixi.vue'
 import type { ImageEditorValue, ImageOperation } from './types'
 
 const modelValue = defineModel<ImageEditorValue>({ required: true })
 
-const pixiRef = ref<PixiExpose>()
 const {
     state: texture,
     isLoading,
@@ -27,9 +25,6 @@ const {
         resetOnExecute: true,
     }
 )
-
-const canvasWidth = computed(() => Math.max(pixiRef.value?.width || 0, 1))
-const canvasHeight = computed(() => Math.max(pixiRef.value?.height || 0, 1))
 
 const onChange = (value: Partial<ImageEditorValue>) => {
     const operations = value.operations ?? modelValue.value.operations
@@ -63,17 +58,17 @@ const imageTransform = computed(() =>
     )
 )
 
-const imageScale = computed(() => {
+const getImageScale = (canvasWidth: number, canvasHeight: number) => {
     const size = texture.value
-    if (!size || canvasWidth.value <= 1 || canvasHeight.value <= 1) return 1
+    if (!size || canvasWidth <= 1 || canvasHeight <= 1) return 1
 
     const quarterTurn = Math.abs(imageTransform.value.rotation % 180) === 90
     const contentWidth = quarterTurn ? size.height : size.width
     const contentHeight = quarterTurn ? size.width : size.height
     const stagePadding = 12
 
-    return Math.min((canvasWidth.value - stagePadding * 2) / contentWidth, (canvasHeight.value - stagePadding * 2) / contentHeight)
-})
+    return Math.min((canvasWidth - stagePadding * 2) / contentWidth, (canvasHeight - stagePadding * 2) / contentHeight)
+}
 
 const addOperation = (operation: ImageOperation) => {
     const operations = modelValue.value.operations.slice(0, currentStep.value)
@@ -99,17 +94,17 @@ watch(
 
         <div class="image-editor-stage relative h-[clamp(20rem,58vw,34rem)] min-h-80">
             <div class="absolute inset-0">
-                <Pixi ref="pixiRef">
+                <Pixi v-slot="{ width, height }">
                     <pixi-sprite
                         v-if="texture"
                         :key="modelValue.url"
                         :texture="texture"
                         :anchor="0.5"
-                        :x="canvasWidth / 2"
-                        :y="canvasHeight / 2"
+                        :x="width / 2"
+                        :y="height / 2"
                         :rotation="(imageTransform.rotation * Math.PI) / 180"
-                        :scale-x="imageScale * imageTransform.horizontal"
-                        :scale-y="imageScale * imageTransform.vertical"
+                        :scale-x="getImageScale(width, height) * imageTransform.horizontal"
+                        :scale-y="getImageScale(width, height) * imageTransform.vertical"
                     />
                 </Pixi>
             </div>
