@@ -76,9 +76,7 @@
                 "addMore": "더 추가",
                 "handleType": {
                     "file-share": "파일 공유",
-                    "file-image-compress": "이미지 압축",
-                    "file-image-convert": "형식 변환",
-                    "file-image-edit": "이미지 편집"
+                    "file-image-convert": "이미지 처리"
                 }
             },
             "text": {

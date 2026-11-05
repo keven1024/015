@@ -76,9 +76,7 @@
                 "addMore": "添加更多",
                 "handleType": {
                     "file-share": "文件分享",
-                    "file-image-compress": "图片压缩",
-                    "file-image-convert": "格式转换",
-                    "file-image-edit": "图片编辑"
+                    "file-image-convert": "图片处理"
                 }
             },
             "text": {

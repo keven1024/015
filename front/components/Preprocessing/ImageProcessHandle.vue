@@ -197,7 +197,7 @@ const isJpegTarget = (values: Record<string, any>) =>
                     async () => {
                         const { valid } = await validate()
                         if (!valid) return
-                        props.onFileHandle({ type: 'file-image-edit', config: values })
+                        props.onFileHandle({ type: 'file-image-convert', config: values })
                         props.hide()
                     }
                 "

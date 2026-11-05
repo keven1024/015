@@ -76,9 +76,7 @@
                 "addMore": "Mehr hinzufügen",
                 "handleType": {
                     "file-share": "Dateifreigabe",
-                    "file-image-compress": "Bildkomprimierung",
-                    "file-image-convert": "Formatkonvertierung",
-                    "file-image-edit": "Bildbearbeitung"
+                    "file-image-convert": "Bildverarbeitung"
                 }
             },
             "text": {

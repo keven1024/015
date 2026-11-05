@@ -76,9 +76,7 @@
                 "addMore": "Ajouter plus",
                 "handleType": {
                     "file-share": "Partage de fichier",
-                    "file-image-compress": "Compression d'image",
-                    "file-image-convert": "Conversion de format",
-                    "file-image-edit": "Édition d'image"
+                    "file-image-convert": "Traitement d'image"
                 }
             },
             "text": {

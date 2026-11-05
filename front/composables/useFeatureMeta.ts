@@ -1,4 +1,4 @@
-import { LucideShare, LucideImageMinus, LucideArrowRightLeft, LucideLanguages } from '@lucide/vue'
+import { LucideShare, LucideArrowRightLeft, LucideLanguages } from '@lucide/vue'
 import useMyAppConfig from '@/composables/useMyAppConfig'
 import type { FileHandleKey, TextHandleKey } from '../components/Preprocessing/types'
 import generateRandomColors from '@/lib/generateRandomColors'
@@ -16,11 +16,6 @@ const allFeatureMeta = (t: (key: string) => string): FeatureMeta[] => [
         key: 'file-share',
         label: t('page.upload.file.handleType.file-share'),
         icon: LucideShare,
-    },
-    {
-        key: 'file-image-compress',
-        label: t('page.upload.file.handleType.file-image-compress'),
-        icon: LucideImageMinus,
     },
     {
         key: 'file-image-convert',
