@@ -7,6 +7,32 @@ func ConvertImageWithMagick(args ...string) ([]byte, error) {
 	return utils.RunCommand("convert", args...)
 }
 
+// GetImageDimensions returns the width and height reported by ImageMagick.
+func GetImageDimensions(path string) (int, int, error) {
+	output, err := ConvertImageWithMagick(path, "-format", "%w %h", "info:")
+	if err != nil {
+		return 0, 0, err
+	}
+	dimensions := strings.Fields(string(output))
+	if len(dimensions) != 2 {
+		return 0, 0, fmt.Errorf("unable to read image dimensions")
+	}
+	width, err := strconv.Atoi(dimensions[0])
+	if err != nil {
+		return 0, 0, err
+	}
+	height, err := strconv.Atoi(dimensions[1])
+	if err != nil {
+		return 0, 0, err
+	}
+	return width, height, nil
+}
+
+// ModifyImageWithMagick 使用 ImageMagick 原地修改图片。
+func ModifyImageWithMagick(args ...string) ([]byte, error) {
+	return utils.RunCommand("mogrify", args...)
+}
+
 // ConvertImageWithJpegOptions 使用 jpegoptim 处理 JPEG 图片。
 func ConvertImageWithJpegOptions(args ...string) ([]byte, error) {
 	return utils.RunCommand("jpegoptim", args...)

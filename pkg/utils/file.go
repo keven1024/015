@@ -71,14 +71,14 @@ func GetFileSize(size string) (uint64, error) {
 	return humanize.ParseBytes(size)
 }
 
-func CopyFile(src, dst string) error {
-	sourceFile, err := os.Open(src)
+func CopyFile(root *os.Root, src, dst string) error {
+	sourceFile, err := root.Open(src)
 	if err != nil {
 		return err
 	}
 	defer sourceFile.Close()
 
-	destFile, err := os.Create(dst)
+	destFile, err := root.Create(dst)
 	if err != nil {
 		return err
 	}

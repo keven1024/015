@@ -3,8 +3,9 @@ package tasks
 import "errors"
 
 var (
-	ErrNotFoundFile = errors.New("NotFoundFile")
-	ErrUnknown      = errors.New("Unknown")
+	ErrNotFoundFile       = errors.New("NotFoundFile")
+	ErrUnknown            = errors.New("Unknown")
+	ErrInvalidImageConfig = errors.New("InvalidImageConfig")
 )
 
 type BaseFileTaskPayload struct {
@@ -47,6 +48,7 @@ type ImageProcessTaskConfig struct {
 	Grayscale           bool   `json:"grayscale"`            // 是否转换为灰度图。
 	AppendEnabled       bool   `json:"append_enabled"`       // 是否启用多图拼接。
 	Append              string `json:"append"`               // 拼接方向：horizontal 或 vertical。
+	AppendOffset        int    `json:"append_offset"`        // 拼接偏移量，默认为 0。
 }
 
 type TranslateTextTaskPayload struct {
