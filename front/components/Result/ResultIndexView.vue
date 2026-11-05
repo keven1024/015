@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import TextTranslateResult from '@/components/Result/TextTranslateResult.vue'
-import ImageCompressResult from '@/components/Result/ImageCompressResult.vue'
-import ImageConvertResult from '@/components/Result/ImageConvertResult.vue'
+import ImageProcessResult from '@/components/Result/ImageProcessResult.vue'
 import type { filehandleData, handleComponent, handleKey, texthandleData } from './types'
 
 const props = defineProps<{
@@ -41,9 +40,8 @@ const handleShare: ResultHandle = async (data) => {
 const handleList: ResultItem[] = [
     { handle: handleShare, key: 'file-share' },
     { handle: handleShare, key: 'text-share' },
-    { component: TextTranslateResult, key: 'text-translate' },
-    { component: ImageCompressResult, key: 'file-image-compress' },
-    { component: ImageConvertResult, key: 'file-image-convert' },
+    // { component: TextTranslateResult, key: 'text-translate' },
+    { component: ImageProcessResult, key: 'file-image-convert' },
 ]
 
 const activeHandle = computed(() => {

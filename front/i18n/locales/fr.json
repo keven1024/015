@@ -119,7 +119,7 @@
                 "title": "Conversion d'image",
                 "targetFormat": "Format cible"
             },
-            "imageEdit": {
+            "imageProcess": {
                 "none": "Aucune",
                 "title": "Traitement d'image",
                 "targetFormat": "Format cible",
@@ -260,7 +260,7 @@
                 "retry": "Nouvelle tentative {0}/{1}",
                 "failed": "Échec"
             },
-            "imageEdit": {
+            "imageProcess": {
                 "title": "Édition d'image"
             },
             "text": {

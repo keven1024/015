@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import showDrawer from '@/lib/showDrawer'
 import FileShareHandle from '@/components/Preprocessing/FileShareHandle.vue'
-import ImageEditHandle from '@/components/Preprocessing/ImageEditHandle.vue'
+import ImageProcessHandle from '@/components/Preprocessing/ImageProcessHandle.vue'
 import { useFeatureMeta, type FeatureKey } from '@/composables/useFeatureMeta'
 import type { FileShareHandleProps } from '../Preprocessing/types'
 
@@ -26,7 +26,7 @@ const actionHandlers: Partial<Record<FeatureKey, ActionHandler>> = {
     },
     'file-image-convert': {
         condition: () => isImage.value,
-        onClick: () => showDrawer({ render: ({ hide }) => h(ImageEditHandle, { ...props, hide }) }),
+        onClick: () => showDrawer({ render: ({ hide }) => h(ImageProcessHandle, { ...props, hide }) }),
     },
     // isImage.value && {
     //     label: '图片翻译', icon: LucideLanguages, className: 'bg-orange-300', onClick: () => {

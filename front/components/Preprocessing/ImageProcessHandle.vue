@@ -22,20 +22,20 @@ const isJpegTarget = (values: Record<string, any>) =>
     <VeeForm v-slot="{ values, validate }">
         <div class="flex max-h-[75vh] flex-col gap-4">
             <div class="flex flex-col gap-1">
-                <h2 class="text-lg font-bold">{{ t('page.shareOptions.imageEdit.title') }}</h2>
+                <h2 class="text-lg font-bold">{{ t('page.shareOptions.imageProcess.title') }}</h2>
             </div>
 
             <div class="flex min-h-0 flex-col gap-4 overflow-y-auto pr-1">
                 <section class="flex flex-col gap-3">
                     <div class="flex items-center justify-between gap-3">
-                        <h3 class="text-sm font-semibold">{{ t('page.shareOptions.imageEdit.operations.convert') }}</h3>
-                        <SwitchField name="convert_enabled" :aria-label="t('page.shareOptions.imageEdit.operations.convert')" />
+                        <h3 class="text-sm font-semibold">{{ t('page.shareOptions.imageProcess.operations.convert') }}</h3>
+                        <SwitchField name="convert_enabled" :aria-label="t('page.shareOptions.imageProcess.operations.convert')" />
                     </div>
                     <div v-if="values.convert_enabled" class="flex flex-col gap-2">
-                        <Label>{{ t('page.shareOptions.imageEdit.targetFormat') }}</Label>
+                        <Label>{{ t('page.shareOptions.imageProcess.targetFormat') }}</Label>
                         <SelectField
                             name="target_ext"
-                            :label="t('page.shareOptions.imageEdit.targetFormat')"
+                            :label="t('page.shareOptions.imageProcess.targetFormat')"
                             :options="[
                                 { label: 'JPG', value: 'jpg' },
                                 { label: 'JPEG', value: 'jpeg' },
@@ -57,25 +57,25 @@ const isJpegTarget = (values: Record<string, any>) =>
 
                 <section class="flex flex-col gap-3">
                     <div class="flex items-center justify-between gap-3">
-                        <h3 class="text-sm font-semibold">{{ t('page.shareOptions.imageEdit.operations.removeMetadata') }}</h3>
-                        <SwitchField name="remove_metadata" :aria-label="t('page.shareOptions.imageEdit.operations.removeMetadata')" />
+                        <h3 class="text-sm font-semibold">{{ t('page.shareOptions.imageProcess.operations.removeMetadata') }}</h3>
+                        <SwitchField name="remove_metadata" :aria-label="t('page.shareOptions.imageProcess.operations.removeMetadata')" />
                     </div>
                 </section>
 
                 <section class="flex flex-col gap-3">
                     <div class="flex items-center justify-between gap-3">
-                        <h3 class="text-sm font-semibold">{{ t('page.shareOptions.imageEdit.operations.compress') }}</h3>
-                        <SwitchField name="compression_enabled" :aria-label="t('page.shareOptions.imageEdit.operations.compress')" />
+                        <h3 class="text-sm font-semibold">{{ t('page.shareOptions.imageProcess.operations.compress') }}</h3>
+                        <SwitchField name="compression_enabled" :aria-label="t('page.shareOptions.imageProcess.operations.compress')" />
                     </div>
                     <div v-if="values.compression_enabled" class="flex flex-col gap-3">
                         <div class="flex items-start gap-3">
                             <div class="flex-1">
-                                <SwitchField name="lossy_compression" :label="t('page.shareOptions.imageEdit.compression.lossy')" />
+                                <SwitchField name="lossy_compression" :label="t('page.shareOptions.imageProcess.compression.lossy')" />
                             </div>
                             <div v-if="values.lossy_compression" class="flex-1">
                                 <SliderField
                                     name="compression_quality"
-                                    :label="t('page.shareOptions.imageEdit.quality')"
+                                    :label="t('page.shareOptions.imageProcess.quality')"
                                     :min="1"
                                     :max="100"
                                     rules="required|integer|min_value:1|max_value:100"
@@ -84,7 +84,7 @@ const isJpegTarget = (values: Record<string, any>) =>
                         </div>
                         <SwitchField
                             name="lossless_compression"
-                            :label="t('page.shareOptions.imageEdit.compression.lossless')"
+                            :label="t('page.shareOptions.imageProcess.compression.lossless')"
                             :rules="(value: boolean) => !value || !isJpegTarget(values)"
                         />
                     </div>
@@ -92,29 +92,29 @@ const isJpegTarget = (values: Record<string, any>) =>
 
                 <section class="flex flex-col gap-3">
                     <div class="flex items-center justify-between gap-3">
-                        <h3 class="text-sm font-semibold">{{ t('page.shareOptions.imageEdit.operations.resize') }}</h3>
-                        <SwitchField name="resize_enabled" :aria-label="t('page.shareOptions.imageEdit.operations.resize')" />
+                        <h3 class="text-sm font-semibold">{{ t('page.shareOptions.imageProcess.operations.resize') }}</h3>
+                        <SwitchField name="resize_enabled" :aria-label="t('page.shareOptions.imageProcess.operations.resize')" />
                     </div>
                     <div v-if="values.resize_enabled" class="grid gap-3 sm:grid-cols-3">
                         <div class="flex flex-col gap-2">
-                            <Label>{{ t('page.shareOptions.imageEdit.resizeMode') }}</Label>
+                            <Label>{{ t('page.shareOptions.imageProcess.resizeMode') }}</Label>
                             <SelectField
                                 name="resize_mode"
-                                :label="t('page.shareOptions.imageEdit.resizeMode')"
+                                :label="t('page.shareOptions.imageProcess.resizeMode')"
                                 :options="[
-                                    { label: t('page.shareOptions.imageEdit.resizeModes.fixed'), value: 'fixed' },
-                                    { label: t('page.shareOptions.imageEdit.resizeModes.percent'), value: 'percent' },
+                                    { label: t('page.shareOptions.imageProcess.resizeModes.fixed'), value: 'fixed' },
+                                    { label: t('page.shareOptions.imageProcess.resizeModes.percent'), value: 'percent' },
                                 ]"
                             />
                         </div>
                         <div v-if="values.resize_mode === 'fixed'" class="flex flex-col gap-2">
-                            <Label>{{ t('page.shareOptions.imageEdit.resizeBy') }}</Label>
+                            <Label>{{ t('page.shareOptions.imageProcess.resizeBy') }}</Label>
                             <SelectField
                                 name="resize_by"
-                                :label="t('page.shareOptions.imageEdit.resizeBy')"
+                                :label="t('page.shareOptions.imageProcess.resizeBy')"
                                 :options="[
-                                    { label: t('page.shareOptions.imageEdit.resizeByOptions.width'), value: 'width' },
-                                    { label: t('page.shareOptions.imageEdit.resizeByOptions.height'), value: 'height' },
+                                    { label: t('page.shareOptions.imageProcess.resizeByOptions.width'), value: 'width' },
+                                    { label: t('page.shareOptions.imageProcess.resizeByOptions.height'), value: 'height' },
                                 ]"
                             />
                         </div>
@@ -122,14 +122,14 @@ const isJpegTarget = (values: Record<string, any>) =>
                             v-if="values.resize_mode === 'fixed'"
                             name="resize_value"
                             type="number"
-                            :label="t('page.shareOptions.imageEdit.resizeValue')"
+                            :label="t('page.shareOptions.imageProcess.resizeValue')"
                             min="1"
                             rules="required|integer|min_value:1"
                         />
                         <div v-if="values.resize_mode === 'percent'" class="sm:col-span-2">
                             <SliderField
                                 name="resize_percent"
-                                :label="t('page.shareOptions.imageEdit.percent')"
+                                :label="t('page.shareOptions.imageProcess.percent')"
                                 :min="1"
                                 :max="100"
                                 rules="required|integer|min_value:1|max_value:100"
@@ -140,27 +140,27 @@ const isJpegTarget = (values: Record<string, any>) =>
 
                 <section class="grid gap-3 sm:grid-cols-2">
                     <div class="flex flex-col gap-2">
-                        <Label>{{ t('page.shareOptions.imageEdit.angle') }}</Label>
+                        <Label>{{ t('page.shareOptions.imageProcess.angle') }}</Label>
                         <SelectField
                             name="rotate"
-                            :label="t('page.shareOptions.imageEdit.angle')"
+                            :label="t('page.shareOptions.imageProcess.angle')"
                             :options="[
-                                { label: t('page.shareOptions.imageEdit.none'), value: 'none' },
-                                { label: t('page.shareOptions.imageEdit.angles.90'), value: 90 },
-                                { label: t('page.shareOptions.imageEdit.angles.180'), value: 180 },
-                                { label: t('page.shareOptions.imageEdit.angles.270'), value: 270 },
+                                { label: t('page.shareOptions.imageProcess.none'), value: 'none' },
+                                { label: t('page.shareOptions.imageProcess.angles.90'), value: 90 },
+                                { label: t('page.shareOptions.imageProcess.angles.180'), value: 180 },
+                                { label: t('page.shareOptions.imageProcess.angles.270'), value: 270 },
                             ]"
                         />
                     </div>
                     <div class="flex flex-col gap-2">
-                        <Label>{{ t('page.shareOptions.imageEdit.direction') }}</Label>
+                        <Label>{{ t('page.shareOptions.imageProcess.direction') }}</Label>
                         <SelectField
                             name="flip"
-                            :label="t('page.shareOptions.imageEdit.direction')"
+                            :label="t('page.shareOptions.imageProcess.direction')"
                             :options="[
-                                { label: t('page.shareOptions.imageEdit.none'), value: 'none' },
-                                { label: t('page.shareOptions.imageEdit.directions.horizontal'), value: 'horizontal' },
-                                { label: t('page.shareOptions.imageEdit.directions.vertical'), value: 'vertical' },
+                                { label: t('page.shareOptions.imageProcess.none'), value: 'none' },
+                                { label: t('page.shareOptions.imageProcess.directions.horizontal'), value: 'horizontal' },
+                                { label: t('page.shareOptions.imageProcess.directions.vertical'), value: 'vertical' },
                             ]"
                         />
                     </div>
@@ -168,24 +168,24 @@ const isJpegTarget = (values: Record<string, any>) =>
 
                 <section class="flex flex-col gap-3">
                     <div class="flex items-center justify-between gap-3">
-                        <h3 class="text-sm font-semibold">{{ t('page.shareOptions.imageEdit.operations.grayscale') }}</h3>
-                        <SwitchField name="grayscale" :aria-label="t('page.shareOptions.imageEdit.operations.grayscale')" />
+                        <h3 class="text-sm font-semibold">{{ t('page.shareOptions.imageProcess.operations.grayscale') }}</h3>
+                        <SwitchField name="grayscale" :aria-label="t('page.shareOptions.imageProcess.operations.grayscale')" />
                     </div>
                 </section>
 
                 <section class="flex flex-col gap-3" v-if="file.length > 1">
                     <div class="flex items-center justify-between gap-3">
-                        <h3 class="text-sm font-semibold">{{ t('page.shareOptions.imageEdit.operations.append') }}</h3>
-                        <SwitchField name="append_enabled" :aria-label="t('page.shareOptions.imageEdit.operations.append')" />
+                        <h3 class="text-sm font-semibold">{{ t('page.shareOptions.imageProcess.operations.append') }}</h3>
+                        <SwitchField name="append_enabled" :aria-label="t('page.shareOptions.imageProcess.operations.append')" />
                     </div>
                     <div v-if="values.append_enabled" class="flex flex-col gap-2">
-                        <Label>{{ t('page.shareOptions.imageEdit.direction') }}</Label>
+                        <Label>{{ t('page.shareOptions.imageProcess.direction') }}</Label>
                         <SelectField
                             name="append"
-                            :label="t('page.shareOptions.imageEdit.direction')"
+                            :label="t('page.shareOptions.imageProcess.direction')"
                             :options="[
-                                { label: t('page.shareOptions.imageEdit.directions.horizontal'), value: 'horizontal' },
-                                { label: t('page.shareOptions.imageEdit.directions.vertical'), value: 'vertical' },
+                                { label: t('page.shareOptions.imageProcess.directions.horizontal'), value: 'horizontal' },
+                                { label: t('page.shareOptions.imageProcess.directions.vertical'), value: 'vertical' },
                             ]"
                         />
                     </div>
