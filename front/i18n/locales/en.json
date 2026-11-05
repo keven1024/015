@@ -77,7 +77,8 @@
                 "handleType": {
                     "file-share": "File Share",
                     "file-image-compress": "Image Compress",
-                    "file-image-convert": "Format Convert"
+                    "file-image-convert": "Format Convert",
+                    "file-image-edit": "Image Edit"
                 }
             },
             "text": {
@@ -119,6 +120,47 @@
             "imageConvert": {
                 "title": "Image Convert",
                 "targetFormat": "Target Format"
+            },
+            "imageEdit": {
+                "none": "None",
+                "title": "Image Processing",
+                "targetFormat": "Target format",
+                "quality": "Quality",
+                "resizeMode": "Resize mode",
+                "resizeBy": "Resize by",
+                "resizeValue": "Target value",
+                "resizeByOptions": {
+                    "width": "Width",
+                    "height": "Height"
+                },
+                "percent": "Scale percentage",
+                "angle": "Rotation angle",
+                "direction": "Direction",
+                "compression": {
+                    "lossy": "Lossy compression",
+                    "lossless": "Lossless compression"
+                },
+                "operations": {
+                    "convert": "Convert format",
+                    "resize": "Resize",
+                    "grayscale": "Grayscale",
+                    "append": "Stitch images",
+                    "removeMetadata": "Remove metadata",
+                    "compress": "Image compression"
+                },
+                "resizeModes": {
+                    "fixed": "Fixed value",
+                    "percent": "Scale by percentage"
+                },
+                "angles": {
+                    "90": "90°",
+                    "180": "180°",
+                    "270": "270°"
+                },
+                "directions": {
+                    "horizontal": "Horizontal",
+                    "vertical": "Vertical"
+                }
             },
             "text": {
                 "title": "Share Options",
@@ -226,6 +268,9 @@
                 "task": "Task",
                 "retry": "Retry {0}/{1}",
                 "failed": "Failed"
+            },
+            "imageEdit": {
+                "title": "Image Edit"
             },
             "text": {
                 "title": "Share Successful",

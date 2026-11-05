@@ -77,7 +77,8 @@
                 "handleType": {
                     "file-share": "ファイル共有",
                     "file-image-compress": "画像圧縮",
-                    "file-image-convert": "形式変換"
+                    "file-image-convert": "形式変換",
+                    "file-image-edit": "画像編集"
                 }
             },
             "text": {
@@ -119,6 +120,37 @@
             "imageConvert": {
                 "title": "画像変換",
                 "targetFormat": "変換先形式"
+            },
+            "imageEdit": {
+                "none": "なし",
+                "title": "画像処理",
+                "targetFormat": "変換先形式",
+                "quality": "品質",
+                "resizeMode": "リサイズ方式",
+                "resizeBy": "基準",
+                "resizeValue": "目標値",
+                "resizeByOptions": {
+                    "width": "幅",
+                    "height": "高さ"
+                },
+                "percent": "拡大縮小率",
+                "angle": "回転角度",
+                "direction": "方向",
+                "compression": {
+                    "lossy": "非可逆圧縮",
+                    "lossless": "可逆圧縮"
+                },
+                "operations": {
+                    "convert": "形式変換",
+                    "resize": "サイズ変更",
+                    "grayscale": "グレースケール",
+                    "append": "画像を結合",
+                    "removeMetadata": "メタデータを削除",
+                    "compress": "画像を圧縮"
+                },
+                "resizeModes": { "fixed": "固定値", "percent": "割合で変更" },
+                "angles": { "90": "90°", "180": "180°", "270": "270°" },
+                "directions": { "horizontal": "Horizontal", "vertical": "Vertical" }
             },
             "text": {
                 "title": "共有オプション",
@@ -226,6 +258,9 @@
                 "task": "タスク",
                 "retry": "再試行 {0}/{1}",
                 "failed": "失敗"
+            },
+            "imageEdit": {
+                "title": "画像編集"
             },
             "text": {
                 "title": "共有成功",

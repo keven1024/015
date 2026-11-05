@@ -77,7 +77,8 @@
                 "handleType": {
                     "file-share": "파일 공유",
                     "file-image-compress": "이미지 압축",
-                    "file-image-convert": "형식 변환"
+                    "file-image-convert": "형식 변환",
+                    "file-image-edit": "이미지 편집"
                 }
             },
             "text": {
@@ -119,6 +120,37 @@
             "imageConvert": {
                 "title": "이미지 변환",
                 "targetFormat": "대상 형식"
+            },
+            "imageEdit": {
+                "none": "사용 안 함",
+                "title": "이미지 처리",
+                "targetFormat": "대상 형식",
+                "quality": "품질",
+                "resizeMode": "크기 조정 방식",
+                "resizeBy": "기준",
+                "resizeValue": "목표 값",
+                "resizeByOptions": {
+                    "width": "너비",
+                    "height": "높이"
+                },
+                "percent": "크기 조정 비율",
+                "angle": "회전 각도",
+                "direction": "방향",
+                "compression": {
+                    "lossy": "손실 압축",
+                    "lossless": "무손실 압축"
+                },
+                "operations": {
+                    "convert": "형식 변환",
+                    "resize": "크기 조정",
+                    "grayscale": "흑백",
+                    "append": "이미지 이어 붙이기",
+                    "removeMetadata": "메타데이터 삭제",
+                    "compress": "이미지 압축"
+                },
+                "resizeModes": { "fixed": "고정 값", "percent": "비율로 조정" },
+                "angles": { "90": "90°", "180": "180°", "270": "270°" },
+                "directions": { "horizontal": "Horizontal", "vertical": "Vertical" }
             },
             "text": {
                 "title": "공유 옵션",
@@ -226,6 +258,9 @@
                 "task": "작업",
                 "retry": "재시도 {0}/{1}",
                 "failed": "실패"
+            },
+            "imageEdit": {
+                "title": "이미지 편집"
             },
             "text": {
                 "title": "공유 성공",

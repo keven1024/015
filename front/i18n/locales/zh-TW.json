@@ -77,7 +77,8 @@
                 "handleType": {
                     "file-share": "檔案分享",
                     "file-image-compress": "圖片壓縮",
-                    "file-image-convert": "格式轉換"
+                    "file-image-convert": "格式轉換",
+                    "file-image-edit": "圖片編輯"
                 }
             },
             "text": {
@@ -119,6 +120,47 @@
             "imageConvert": {
                 "title": "圖片轉換",
                 "targetFormat": "目標格式"
+            },
+            "imageEdit": {
+                "none": "不處理",
+                "title": "圖片處理",
+                "targetFormat": "目標格式",
+                "quality": "品質",
+                "resizeMode": "縮放方式",
+                "resizeBy": "固定尺寸",
+                "resizeValue": "目標數值",
+                "resizeByOptions": {
+                    "width": "按寬度",
+                    "height": "按高度"
+                },
+                "percent": "縮放比例",
+                "angle": "旋轉角度",
+                "direction": "方向",
+                "compression": {
+                    "lossy": "有損壓縮",
+                    "lossless": "無損壓縮"
+                },
+                "operations": {
+                    "convert": "轉換格式",
+                    "resize": "調整尺寸",
+                    "grayscale": "轉為灰階",
+                    "append": "拼接圖片",
+                    "removeMetadata": "刪除中繼資料",
+                    "compress": "圖片壓縮"
+                },
+                "resizeModes": {
+                    "fixed": "固定值",
+                    "percent": "按百分比縮放"
+                },
+                "angles": {
+                    "90": "90°",
+                    "180": "180°",
+                    "270": "270°"
+                },
+                "directions": {
+                    "horizontal": "橫向",
+                    "vertical": "縱向"
+                }
             },
             "text": {
                 "title": "分享選項",
@@ -226,6 +268,9 @@
                 "task": "任務",
                 "retry": "重試 {0}/{1}",
                 "failed": "失敗"
+            },
+            "imageEdit": {
+                "title": "圖片編輯"
             },
             "text": {
                 "title": "分享成功",

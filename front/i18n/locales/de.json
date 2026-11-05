@@ -77,7 +77,8 @@
                 "handleType": {
                     "file-share": "Dateifreigabe",
                     "file-image-compress": "Bildkomprimierung",
-                    "file-image-convert": "Formatkonvertierung"
+                    "file-image-convert": "Formatkonvertierung",
+                    "file-image-edit": "Bildbearbeitung"
                 }
             },
             "text": {
@@ -119,6 +120,40 @@
             "imageConvert": {
                 "title": "Bildkonvertierung",
                 "targetFormat": "Zielformat"
+            },
+            "imageEdit": {
+                "none": "Keine Änderung",
+                "title": "Bildverarbeitung",
+                "targetFormat": "Zielformat",
+                "quality": "Qualität",
+                "resizeMode": "Skalierungsmodus",
+                "resizeBy": "Skalieren nach",
+                "resizeValue": "Zielwert",
+                "resizeByOptions": {
+                    "width": "Breite",
+                    "height": "Höhe"
+                },
+                "percent": "Skalierung in Prozent",
+                "angle": "Drehwinkel",
+                "direction": "Richtung",
+                "compression": {
+                    "lossy": "Verlustbehaftete Komprimierung",
+                    "lossless": "Verlustfreie Komprimierung"
+                },
+                "operations": {
+                    "convert": "Format konvertieren",
+                    "resize": "Größe ändern",
+                    "grayscale": "Graustufen",
+                    "append": "Bilder zusammenfügen",
+                    "removeMetadata": "Metadaten entfernen",
+                    "compress": "Bildkomprimierung"
+                },
+                "resizeModes": {
+                    "fixed": "Fester Wert",
+                    "percent": "Nach Prozent skalieren"
+                },
+                "angles": { "90": "90°", "180": "180°", "270": "270°" },
+                "directions": { "horizontal": "Horizontal", "vertical": "Vertical" }
             },
             "text": {
                 "title": "Freigabeoptionen",
@@ -226,6 +261,9 @@
                 "task": "Aufgabe",
                 "retry": "Wiederholen {0}/{1}",
                 "failed": "Fehlgeschlagen"
+            },
+            "imageEdit": {
+                "title": "Bildbearbeitung"
             },
             "text": {
                 "title": "Freigabe erfolgreich",
