@@ -1,64 +1,38 @@
 package services
 
-import (
-	"errors"
-	u "pkg/utils"
-	"worker/internal/utils"
+import "worker/internal/utils"
 
-	"github.com/samber/lo"
-)
-
-var (
-	ErrUnsupportedMimeType = errors.New("UnsupportedMimeType")
-)
-
-func CompressImage(filePath string, mimeType string) (string, error) {
-	compressedPath := filePath + "_compressed"
-	switch mimeType {
-	case "image/png":
-		_, err := utils.RunCommand("pngquant", "--output", compressedPath, filePath)
-		if err != nil {
-			return "", err
-		}
-	case "image/jpeg":
-		err := u.CopyFile(filePath, compressedPath)
-		if err != nil {
-			return "", err
-		}
-		_, err = utils.RunCommand("jpegoptim", "-m", "80", "--strip-all", compressedPath)
-		if err != nil {
-			return "", err
-		}
-	default:
-		return "", ErrUnsupportedMimeType
-	}
-	return compressedPath, nil
+// ConvertImageWithMagick 使用 ImageMagick 执行图片转换或处理。
+func ConvertImageWithMagick(args ...string) ([]byte, error) {
+	return utils.RunCommand("convert", args...)
 }
 
-// 支持的图片扩展名列表
-var supportedImageExts = []string{
-	"jpg", "jpeg", "png", "gif", "webp",
+// ConvertImageWithJpegOptions 使用 jpegoptim 处理 JPEG 图片。
+func ConvertImageWithJpegOptions(args ...string) ([]byte, error) {
+	return utils.RunCommand("jpegoptim", args...)
 }
 
-func ConvertImageWithMagick(filePath, mimeType, targetExt string) (string, error) {
-	// 验证目标扩展名是否合法
-	if !lo.Contains(supportedImageExts, targetExt) {
-		return "", ErrUnsupportedMimeType
-	}
+// ConvertImageWithPngOptions 使用 pngquant 处理 PNG 图片。
+func ConvertImageWithPngOptions(args ...string) ([]byte, error) {
+	return utils.RunCommand("pngquant", args...)
+}
 
-	outputPath := filePath + "_converted." + targetExt
+// ConvertImageWithCwebp 使用 cwebp 处理静态 WebP 图片。
+func ConvertImageWithCwebp(args ...string) ([]byte, error) {
+	return utils.RunCommand("cwebp", args...)
+}
 
-	// JPG 不支持透明通道，透明 PNG 转 JPG 前需压平到背景色（白底），否则透明处会变黑
-	args := []string{filePath}
-	if lo.Contains([]string{"jpg", "jpeg"}, targetExt) {
-		args = append(args, "-background", "white", "-flatten")
-	}
-	args = append(args, outputPath)
+// OptimizeImageWithOxipng 使用 oxipng 对 PNG 图片进行无损优化。
+func OptimizeImageWithOxipng(args ...string) ([]byte, error) {
+	return utils.RunCommand("oxipng", args...)
+}
 
-	_, err := utils.RunCommand("convert", args...)
-	if err != nil {
-		return "", err
-	}
+// ConvertImageWithHeifEnc 使用 heif-enc 编码 HEIC 或 AVIF 图片。
+func ConvertImageWithHeifEnc(args ...string) ([]byte, error) {
+	return utils.RunCommand("heif-enc", args...)
+}
 
-	return outputPath, nil
+// OptimizeImageWithGifsicle 使用 gifsicle 处理 GIF 图片。
+func OptimizeImageWithGifsicle(args ...string) ([]byte, error) {
+	return utils.RunCommand("gifsicle", args...)
 }

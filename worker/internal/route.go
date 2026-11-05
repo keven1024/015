@@ -18,7 +18,6 @@ var Routes = []Route{
 	{Path: "file:remove", Handler: tasks.RemoveFile},
 	{Path: "upload:remove", Handler: tasks.RemoveUpload},
 	{Path: "file:janitor", Handler: tasks.FileJanitor},
-	{Path: "image:compress", Handler: tasks.CompressImage},
-	{Path: "image:convert", Handler: tasks.ConvertImage},
+	{Path: "image:process", Handler: tasks.ProcessImage},
 	// {Path: "text:translate", Handler: tasks.TranslateText},
 }

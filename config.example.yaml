@@ -24,8 +24,6 @@ features:
         enabled: true
     text-share:
         enabled: true
-    file-image-compress:
-        enabled: true
     file-image-convert:
         enabled: true
 
