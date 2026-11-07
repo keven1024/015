@@ -1,19 +1,13 @@
 <script lang="ts" setup>
-import TextTranslateResult from '@/components/Result/TextTranslateResult.vue'
-import ImageProcessResult from '@/components/Result/ImageProcessResult.vue'
-import type { filehandleData, handleComponent, handleKey, texthandleData } from './types'
+import type { filehandleData, handleKey, texthandleData } from './types'
 
 const props = defineProps<{
     data: filehandleData | texthandleData
 }>()
 
-const emit = defineEmits<{
-    (e: 'change', key: string): void
-}>()
-
 type ResultData = filehandleData | texthandleData
 type ResultHandle = (data: ResultData) => void | Promise<void>
-type ResultItem = { key: handleKey; component: handleComponent; handle?: never } | { key: handleKey; component?: never; handle: ResultHandle }
+type ResultItem = { key: handleKey; handle: ResultHandle }
 
 const router = useRouter()
 const { createFileShare, createTextShare } = useMyAppShare()
@@ -37,11 +31,26 @@ const handleShare: ResultHandle = async (data) => {
     await router.push(`/s/manage/${id}`)
 }
 
+const handleImageProcess: ResultHandle = async (data) => {
+    if (!('files' in data)) return
+
+    const response = await $fetch<{ data?: { id?: string } }>('/api/task/file-image-convert', {
+        method: 'POST',
+        body: {
+            file_ids: data.files.map(({ id }) => id),
+            config: data.config,
+        },
+    })
+    const id = response.data?.id
+    if (!id) throw new Error('Failed to create image processing task')
+
+    await router.push(`/t/${encodeURIComponent(id)}`)
+}
+
 const handleList: ResultItem[] = [
     { handle: handleShare, key: 'file-share' },
     { handle: handleShare, key: 'text-share' },
-    // { component: TextTranslateResult, key: 'text-translate' },
-    { component: ImageProcessResult, key: 'file-image-convert' },
+    { handle: handleImageProcess, key: 'file-image-convert' },
 ]
 
 const activeHandle = computed(() => {
@@ -52,17 +61,4 @@ onMounted(() => {
     activeHandle.value?.handle?.(props.data)
 })
 </script>
-<template>
-    <component
-        v-if="activeHandle?.component && 'files' in data"
-        :is="activeHandle.component"
-        :data="data"
-        @change="(key: string) => emit('change', key)"
-    />
-    <component
-        v-if="activeHandle?.component && 'text' in data"
-        :is="activeHandle.component"
-        :data="data"
-        @change="(key: string) => emit('change', key)"
-    />
-</template>
+<template></template>
