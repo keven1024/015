@@ -28,6 +28,6 @@ func TranslateText(ctx context.Context, task *asynq.Task) error {
 
 	return taskmodel.SetRedisTaskInfo(task.ResultWriter().TaskID(), task.Type(), map[string]any{
 		"status": "success",
-		"result": result,
+		"data":   result,
 	})
 }
