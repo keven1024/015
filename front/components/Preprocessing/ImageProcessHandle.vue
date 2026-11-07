@@ -145,7 +145,7 @@ const isJpegTarget = (values: Record<string, any>) =>
                             name="rotate"
                             :label="t('page.shareOptions.imageProcess.angle')"
                             :options="[
-                                { label: t('page.shareOptions.imageProcess.none'), value: 'none' },
+                                { label: t('page.shareOptions.imageProcess.none'), value: 0 },
                                 { label: t('page.shareOptions.imageProcess.angles.90'), value: 90 },
                                 { label: t('page.shareOptions.imageProcess.angles.180'), value: 180 },
                                 { label: t('page.shareOptions.imageProcess.angles.270'), value: 270 },

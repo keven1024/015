@@ -3,12 +3,10 @@ package tasks
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"mime"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 
 	filemodel "pkg/models/file"
@@ -20,7 +18,6 @@ import (
 	"github.com/hibiken/asynq"
 	gonanoid "github.com/matoous/go-nanoid/v2"
 	"github.com/samber/lo"
-	"go.uber.org/zap"
 )
 
 type imageProcessFile struct {
@@ -137,11 +134,41 @@ func ProcessImage(_ context.Context, task *asynq.Task) error {
 
 	// 第三步：遍历列表，统一做格式转换、压缩，并写入真实文件信息。
 	for index := range imageProcessFileList {
-		file, err := finalizeImageProcessFile(root, &imageProcessFileList[index], payload.Config, len(preArgs) > 0)
+		file := &imageProcessFileList[index]
+		path := filepath.Join(root.Name(), file.current.ID)
+		convertCmd, convertArgs, err := services.BuildImageConvertCmd(payload.Config, path, path)
 		if err != nil {
 			return err
 		}
-		width, height, err := services.GetImageDimensions(file.current.ID)
+		if len(convertArgs) > 0 {
+			if _, err := utils.RunCommand(convertCmd, convertArgs...); err != nil {
+				return err
+			}
+			mimeType := mime.TypeByExtension("." + payload.Config.TargetExt)
+			if mimeType == "" {
+				return fmt.Errorf("%w: cannot determine MIME type for extension %q", services.ErrInvalidImageConfig, payload.Config.TargetExt)
+			}
+			file.current.MimeType = mimeType
+		}
+		targetExt := payload.Config.TargetExt
+		if targetExt == "" {
+			mimeExt, err := services.GetImageExtFromMime(file.current.MimeType)
+			if err != nil {
+				return err
+			}
+			targetExt = mimeExt
+		}
+		compressionCmd, compressionArgs, err := services.BuildImageCompressionCmd(payload.Config, targetExt, path, path)
+		if err != nil {
+			return err
+		}
+		if len(compressionArgs) > 0 {
+			if _, err := utils.RunCommand(compressionCmd, compressionArgs...); err != nil {
+				return err
+			}
+		}
+
+		width, height, err := services.GetImageDimensions(path)
 		if err != nil {
 			return err
 		}

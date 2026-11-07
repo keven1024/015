@@ -146,7 +146,9 @@ func GetImageExtFromMime(mimeType string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("%w: cannot determine image extension", ErrInvalidImageConfig)
 	}
-	ext, ok := lo.Find(exts, func(ext string) bool {
+	ext, ok := lo.Find(lo.Map(exts, func(ext string, _ int) string {
+		return strings.TrimPrefix(strings.ToLower(ext), ".")
+	}), func(ext string) bool {
 		return lo.Contains(supportedImageExts, ext)
 	})
 	if !ok {
