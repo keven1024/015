@@ -8,5 +8,5 @@ type Schedule struct {
 }
 
 var Schedules = []Schedule{
-	{Cron: "0 3 * * *", Handle: asynq.NewTask("file:janitor", nil)},
+	{Cron: "0 3 * * *", Handle: asynq.NewTask("file-janitor", nil)},
 }

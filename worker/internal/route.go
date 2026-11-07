@@ -13,11 +13,11 @@ type Route struct {
 }
 
 var Routes = []Route{
-	{Path: "share:remove", Handler: tasks.RemoveShare},
-	{Path: "share:notify", Handler: tasks.ShareNotify},
-	{Path: "file:remove", Handler: tasks.RemoveFile},
-	{Path: "upload:remove", Handler: tasks.RemoveUpload},
-	{Path: "file:janitor", Handler: tasks.FileJanitor},
-	{Path: "image:process", Handler: tasks.ProcessImage},
-	// {Path: "text:translate", Handler: tasks.TranslateText},
+	{Path: "share-remove", Handler: tasks.RemoveShare},
+	{Path: "share-notify", Handler: tasks.ShareNotify},
+	{Path: "file-remove", Handler: tasks.RemoveFile},
+	{Path: "upload-remove", Handler: tasks.RemoveUpload},
+	{Path: "file-janitor", Handler: tasks.FileJanitor},
+	{Path: "file-image-convert", Handler: tasks.ProcessImage},
+	// {Path: "text-translate", Handler: tasks.TranslateText},
 }

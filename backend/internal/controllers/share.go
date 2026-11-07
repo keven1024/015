@@ -191,7 +191,7 @@ func CreateShareInfo(c *echo.Context) error {
 			if err != nil {
 				return utils.HTTPErrorHandler(c, err)
 			}
-			err = u.GetQueueInspector().DeleteTask("default", "file:remove:"+file.Id)
+			err = u.GetQueueInspector().DeleteTask("default", "file-remove:"+file.Id)
 			if err != nil && !errors.Is(err, asynq.ErrTaskNotFound) {
 				return utils.HTTPErrorHandler(c, err)
 			}
@@ -203,8 +203,8 @@ func CreateShareInfo(c *echo.Context) error {
 		}
 		// 这里延时分享过期时间基础上加下载窗口期后1小时删除，防止用户过期前几分钟才开始下载，下载一半文件不见了
 		deleteTime := time.Duration(r.Config.ExpireAt)*time.Minute + time.Duration(u.GetConfig().Share.DownloadWindow)*time.Hour + 1*time.Hour
-		taskID := "share:remove:" + id
-		_, err = client.Enqueue(asynq.NewTask("share:remove", payload), asynq.ProcessIn(deleteTime), asynq.TaskID(taskID))
+		taskID := "share-remove:" + id
+		_, err = client.Enqueue(asynq.NewTask("share-remove", payload), asynq.ProcessIn(deleteTime), asynq.TaskID(taskID))
 		if err != nil {
 			return utils.HTTPErrorHandler(c, err)
 		}
@@ -354,7 +354,7 @@ func DeleteShareInfo(c *echo.Context) error {
 			return err
 		}
 
-		taskID := "share:remove:" + shareId
+		taskID := "share-remove:" + shareId
 		inspector := u.GetQueueInspector()
 		if err := inspector.DeleteTask("default", taskID); err != nil && !errors.Is(err, asynq.ErrTaskNotFound) {
 			return err
@@ -362,7 +362,7 @@ func DeleteShareInfo(c *echo.Context) error {
 
 		deleteTime := time.Duration(u.GetConfig().Share.DownloadWindow)*time.Hour + time.Hour
 		_, err = u.GetQueueClient().Enqueue(
-			asynq.NewTask("share:remove", payload),
+			asynq.NewTask("share-remove", payload),
 			asynq.ProcessIn(deleteTime),
 			asynq.TaskID(taskID),
 		)

@@ -196,7 +196,7 @@ func VaildateShare(c *echo.Context) error {
 				"ip":       c.RealIP(),
 			})
 			if err == nil {
-				_, _ = u.GetQueueClient().Enqueue(asynq.NewTask("share:notify", payload))
+				_, _ = u.GetQueueClient().Enqueue(asynq.NewTask("share-notify", payload))
 			}
 		}
 

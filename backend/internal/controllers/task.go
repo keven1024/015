@@ -51,13 +51,12 @@ func GetTask(c *echo.Context) error {
 	if err != nil {
 		return utils.HTTPErrorHandler(c, err)
 	}
+	client := u.GetQueueInspector()
+	queneTaskInfo, err := client.GetTaskInfo("default", taskId)
+	if err != nil {
+		return utils.HTTPErrorHandler(c, ErrTaskExpired)
+	}
 	if taskInfo == nil {
-		client := u.GetQueueInspector()
-
-		queneTaskInfo, err := client.GetTaskInfo("default", taskId)
-		if err != nil {
-			return utils.HTTPErrorHandler(c, ErrTaskExpired)
-		}
 		stateMap := map[asynq.TaskState]string{
 			asynq.TaskStateActive:    "processing",
 			asynq.TaskStatePending:   "pending",
@@ -68,6 +67,7 @@ func GetTask(c *echo.Context) error {
 		}
 		if queneTaskInfo != nil {
 			return utils.HTTPSuccessHandler(c, map[string]any{
+				"type":   queneTaskInfo.Type,
 				"status": stateMap[queneTaskInfo.State],
 				"err": map[string]any{
 					"message":   queneTaskInfo.LastErr,
@@ -77,5 +77,8 @@ func GetTask(c *echo.Context) error {
 			})
 		}
 	}
-	return utils.HTTPSuccessHandler(c, *taskInfo)
+	return utils.HTTPSuccessHandler(c, map[string]any{
+		"type": queneTaskInfo.Type,
+		"data": *taskInfo,
+	})
 }

@@ -21,7 +21,7 @@ func SetFileRemoveTask(fileId string, expire time.Duration) error {
 		return err
 	}
 	_, err = client.Enqueue(
-		asynq.NewTask("file:remove", payload),
+		asynq.NewTask("file-remove", payload),
 		asynq.ProcessIn(expire),
 		asynq.TaskID(fileId),
 	)
@@ -34,7 +34,7 @@ func SetUploadRemoveTask(fileId string, expire time.Duration) error {
 		return err
 	}
 	_, err = client.Enqueue(
-		asynq.NewTask("upload:remove", payload),
+		asynq.NewTask("upload-remove", payload),
 		asynq.ProcessIn(expire),
 	)
 	return err

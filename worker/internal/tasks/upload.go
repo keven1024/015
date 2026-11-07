@@ -16,7 +16,7 @@ const uploadRemoveRetryDelay = 30 * time.Minute
 
 // RemoveUpload 删除废弃的临时上传切片。
 // 当切片进度领先于其时间进度的一半时，它会保持初始化上传，
-// 30 分钟后再次检查。否则它将实际的清理工作委托给file:remove
+// 30 分钟后再次检查。否则它将实际的清理工作委托给 file-remove
 func RemoveUpload(_ context.Context, task *asynq.Task) error {
 	var payload RemoveUploadTaskPayload
 	if err := json.Unmarshal(task.Payload(), &payload); err != nil {
