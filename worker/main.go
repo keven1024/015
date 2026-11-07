@@ -81,7 +81,7 @@ func run() int {
 
 	scheduler := asynq.NewScheduler(redisConn, nil)
 	for _, schedule := range internal.Schedules {
-		if _, err := scheduler.Register(schedule.Cron, schedule.Handle); err != nil {
+		if _, err := scheduler.Register(schedule.Cron, schedule.Handle, asynq.MaxRetry(0)); err != nil {
 			logger.Error("could not register scheduler", zap.Error(err))
 			return 1
 		}

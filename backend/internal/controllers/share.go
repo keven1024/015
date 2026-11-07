@@ -204,7 +204,7 @@ func CreateShareInfo(c *echo.Context) error {
 		// 这里延时分享过期时间基础上加下载窗口期后1小时删除，防止用户过期前几分钟才开始下载，下载一半文件不见了
 		deleteTime := time.Duration(r.Config.ExpireAt)*time.Minute + time.Duration(u.GetConfig().Share.DownloadWindow)*time.Hour + 1*time.Hour
 		taskID := "share-remove:" + id
-		_, err = client.Enqueue(asynq.NewTask("share-remove", payload), asynq.ProcessIn(deleteTime), asynq.TaskID(taskID))
+		_, err = client.Enqueue(asynq.NewTask("share-remove", payload), asynq.ProcessIn(deleteTime), asynq.TaskID(taskID), asynq.MaxRetry(0))
 		if err != nil {
 			return utils.HTTPErrorHandler(c, err)
 		}
@@ -365,6 +365,7 @@ func DeleteShareInfo(c *echo.Context) error {
 			asynq.NewTask("share-remove", payload),
 			asynq.ProcessIn(deleteTime),
 			asynq.TaskID(taskID),
+			asynq.MaxRetry(0),
 		)
 		return err
 	})

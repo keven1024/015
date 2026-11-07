@@ -30,7 +30,7 @@ func CreateTask(c *echo.Context) error {
 	}
 
 	client := u.GetQueueClient()
-	info, err := client.Enqueue(asynq.NewTask(taskType, json))
+	info, err := client.Enqueue(asynq.NewTask(taskType, json), asynq.MaxRetry(0))
 	if err != nil {
 		return utils.HTTPErrorHandler(c, err)
 	}
