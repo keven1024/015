@@ -22,9 +22,13 @@ func GetRedisTaskInfo(taskId string) (*map[string]any, error) {
 	return JsonTaskInfoToDomain(taskInfoData)
 }
 
-func SetRedisTaskInfo(taskId string, taskInfo map[string]any) error {
+func SetRedisTaskInfo(taskId, taskType string, taskInfo map[string]any) error {
+	if taskType == "" {
+		return fmt.Errorf("task type must not be empty")
+	}
 	rdb := utils.GetRedisClient()
 	ctx := context.Background()
+	taskInfo["type"] = taskType
 	jsonData, err := DomainTaskInfoToJson(taskInfo)
 	if err != nil {
 		return err

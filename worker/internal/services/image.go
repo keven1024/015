@@ -37,7 +37,7 @@ type ImageProcessTaskConfig struct {
 
 // GetImageDimensions returns the width and height reported by ImageMagick.
 func GetImageDimensions(path string) (int, int, error) {
-	output, err := utils.RunCommand("convert", path, "-format", "%w %h", "info:")
+	output, err := utils.RunCommand("magick", path, "-format", "%w %h", "info:")
 	if err != nil {
 		return 0, 0, err
 	}
@@ -114,7 +114,7 @@ func BuildImagePreprocessCmd(config ImageProcessTaskConfig, inputPath, targetPat
 	}
 	args = append([]string{inputPath}, args...)
 	args = append(args, targetPath)
-	return "convert", args, nil
+	return "magick", args, nil
 }
 
 func BuildImageAppendCmd(config ImageProcessTaskConfig, inputPaths []string, targetPath string) (string, []string, error) {
@@ -125,11 +125,11 @@ func BuildImageAppendCmd(config ImageProcessTaskConfig, inputPaths []string, tar
 	case "horizontal":
 		args := append([]string{}, inputPaths...)
 		args = append(args, "+smush", strconv.Itoa(config.AppendOffset), "png:"+targetPath)
-		return "convert", args, nil
+		return "magick", args, nil
 	case "vertical":
 		args := append([]string{}, inputPaths...)
 		args = append(args, "-smush", strconv.Itoa(config.AppendOffset), "png:"+targetPath)
-		return "convert", args, nil
+		return "magick", args, nil
 	default:
 		return "", nil, fmt.Errorf("%w: append must be horizontal or vertical", ErrInvalidImageConfig)
 	}
@@ -169,7 +169,7 @@ func BuildImageConvertCmd(config ImageProcessTaskConfig, inputPath, targetPath s
 		args = append(args, "-background", "white", "-flatten")
 	}
 	args = append(args, config.TargetExt+":"+targetPath)
-	return "convert", args, nil
+	return "magick", args, nil
 }
 
 func BuildImageCompressionCmd(config ImageProcessTaskConfig, targetExt, inputPath, targetPath string) (string, []string, error) {
@@ -237,5 +237,5 @@ func BuildImageCompressionCmd(config ImageProcessTaskConfig, targetExt, inputPat
 	}
 	args = append([]string{inputPath}, args...)
 	args = append(args, targetExt+":"+targetPath)
-	return "convert", args, nil
+	return "magick", args, nil
 }
