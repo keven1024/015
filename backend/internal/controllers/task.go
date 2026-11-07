@@ -50,34 +50,33 @@ func GetTask(c *echo.Context) error {
 	if err != nil {
 		return utils.HTTPErrorHandler(c, err)
 	}
+	if taskInfo != nil {
+		return utils.HTTPSuccessHandler(c, *taskInfo)
+	}
+
 	client := u.GetQueueInspector()
 	queneTaskInfo, err := client.GetTaskInfo("default", taskId)
 	if err != nil {
 		return utils.HTTPErrorHandler(c, ErrTaskExpired)
 	}
-	if taskInfo == nil {
-		stateMap := map[asynq.TaskState]string{
-			asynq.TaskStateActive:    "processing",
-			asynq.TaskStatePending:   "pending",
-			asynq.TaskStateScheduled: "scheduled",
-			asynq.TaskStateRetry:     "retry",
-			asynq.TaskStateArchived:  "archived",
-			asynq.TaskStateCompleted: "completed",
-		}
-		if queneTaskInfo != nil {
-			return utils.HTTPSuccessHandler(c, map[string]any{
-				"type":   queneTaskInfo.Type,
-				"status": stateMap[queneTaskInfo.State],
-				"err": map[string]any{
-					"message":   queneTaskInfo.LastErr,
-					"retry":     queneTaskInfo.Retried,
-					"max_retry": queneTaskInfo.MaxRetry,
-				},
-			})
-		}
+	if queneTaskInfo == nil {
+		return utils.HTTPErrorHandler(c, ErrTaskExpired)
+	}
+	stateMap := map[asynq.TaskState]string{
+		asynq.TaskStateActive:    "processing",
+		asynq.TaskStatePending:   "pending",
+		asynq.TaskStateScheduled: "scheduled",
+		asynq.TaskStateRetry:     "retry",
+		asynq.TaskStateArchived:  "archived",
+		asynq.TaskStateCompleted: "completed",
 	}
 	return utils.HTTPSuccessHandler(c, map[string]any{
-		"type": queneTaskInfo.Type,
-		"data": *taskInfo,
+		"type":   queneTaskInfo.Type,
+		"status": stateMap[queneTaskInfo.State],
+		"err": map[string]any{
+			"message":   queneTaskInfo.LastErr,
+			"retry":     queneTaskInfo.Retried,
+			"max_retry": queneTaskInfo.MaxRetry,
+		},
 	})
 }
