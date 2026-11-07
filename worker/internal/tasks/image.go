@@ -48,21 +48,29 @@ func ProcessImage(_ context.Context, task *asynq.Task) error {
 	}
 	defer root.Close() //nolint:errcheck
 
-	imageProcessFileList := lo.FilterMap(payload.FileIds, func(id string, _ int) (imageProcessFile, bool) {
+	imageProcessFileList := make([]imageProcessFile, 0, len(payload.FileIds))
+	defer func() {
+		lo.ForEach(imageProcessFileList, func(file imageProcessFile, _ int) {
+			if strings.Contains(file.current.ID, "_process_") {
+				_ = os.Remove(filepath.Join(root.Name(), file.current.ID))
+			}
+		})
+	}()
+	for _, id := range payload.FileIds {
 		if !u.VaildFileId(id) {
-			return imageProcessFile{}, false
+			return fmt.Errorf("%w: invalid file ID %q", ErrNotFoundFile, id)
 		}
 		fileInfo, err := filemodel.GetRedisFileInfo(id)
 		if err != nil {
-			return imageProcessFile{}, false
+			return fmt.Errorf("get file info %q: %w", id, err)
 		}
 		if fileInfo == nil || fileInfo.FileType != filemodel.FileTypeUpload {
-			return imageProcessFile{}, false
+			return fmt.Errorf("%w: %s", ErrNotFoundFile, id)
 		}
 		currentPath := filepath.Join(root.Name(), id)
 		width, height, err := services.GetImageDimensions(currentPath)
 		if err != nil {
-			return imageProcessFile{}, false
+			return fmt.Errorf("get image dimensions for %q: %w", id, err)
 		}
 		file := imageProcessFile{
 			original: &imageProcessFileInfo{ID: id, FileSize: fileInfo.FileSize, MimeType: fileInfo.MimeType, Width: width, Height: height},
@@ -75,17 +83,10 @@ func ProcessImage(_ context.Context, task *asynq.Task) error {
 		}
 		if err := u.CopyFile(root, id, file.current.ID); err != nil {
 			_ = os.Remove(filepath.Join(root.Name(), file.current.ID))
-			return imageProcessFile{}, false
+			return fmt.Errorf("copy image %q: %w", id, err)
 		}
-		return file, true
-	})
-	defer func() {
-		lo.ForEach(imageProcessFileList, func(file imageProcessFile, _ int) {
-			if strings.Contains(file.current.ID, "_process_") {
-				_ = os.Remove(filepath.Join(root.Name(), file.current.ID))
-			}
-		})
-	}()
+		imageProcessFileList = append(imageProcessFileList, file)
+	}
 	if len(imageProcessFileList) == 0 {
 		return ErrNotFoundFile
 	}
@@ -182,9 +183,8 @@ func ProcessImage(_ context.Context, task *asynq.Task) error {
 	resultFiles := lo.Map(imageProcessFileList, func(file imageProcessFile, _ int) map[string]any {
 		return map[string]any{"original": file.original, "current": file.current}
 	})
-	return taskmodel.SetRedisTaskInfo(task.ResultWriter().TaskID(), map[string]any{
-		"status": "success",
-		"result": map[string]any{"files": resultFiles},
+	return taskmodel.SetRedisTaskInfo(task.ResultWriter().TaskID(), task.Type(), map[string]any{
+		"data": map[string]any{"files": resultFiles},
 	})
 }
 
