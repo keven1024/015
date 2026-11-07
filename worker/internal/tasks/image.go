@@ -15,6 +15,7 @@ import (
 	taskmodel "pkg/models/task"
 	u "pkg/utils"
 	"worker/internal/services"
+	"worker/internal/utils"
 
 	"github.com/hibiken/asynq"
 	gonanoid "github.com/matoous/go-nanoid/v2"
@@ -41,13 +42,9 @@ func ProcessImage(_ context.Context, task *asynq.Task) error {
 		return err
 	}
 	if len(payload.FileIds) == 0 {
-		return fmt.Errorf("%w: file_ids must not be empty", ErrInvalidImageConfig)
+		return fmt.Errorf("%w: file_ids must not be empty", services.ErrInvalidImageConfig)
 	}
 
-	preArgs, err := getMagickPreProgressArgs(payload.Config)
-	if err != nil {
-		return err
-	}
 	root, err := u.GetUploadDir()
 	if err != nil {
 		return err
@@ -80,7 +77,6 @@ func ProcessImage(_ context.Context, task *asynq.Task) error {
 			},
 		}
 		if err := u.CopyFile(root, id, file.current.ID); err != nil {
-			zap.L().Error("image preprocessing failed", zap.String("file_id", id), zap.Error(err))
 			_ = os.Remove(filepath.Join(root.Name(), file.current.ID))
 			return imageProcessFile{}, false
 		}
@@ -98,39 +94,34 @@ func ProcessImage(_ context.Context, task *asynq.Task) error {
 	}
 
 	// 第一步：遍历列表，执行预处理参数；mogrify 原地修改当前临时文件。
-	if len(preArgs) > 0 {
-		if isSuccess := lo.EveryBy(imageProcessFileList, func(file imageProcessFile) bool {
-			currentPath := filepath.Join(root.Name(), file.current.ID)
-			args := append([]string{}, preArgs...)
-			args = append(args, currentPath)
-			if _, err := services.ModifyImageWithMagick(args...); err != nil {
-				zap.L().Error("image preprocessing failed", zap.String("file_id", file.original.ID), zap.Error(err))
-				return false
-			}
-			return true
-			// if err := updateImageProcessFileInfo(file, currentPath, file.current.MimeType); err != nil {
-			// 	return err
-			// }
-		}); !isSuccess {
-			return errors.New("image preprocessing failed")
+	preprocessed := false
+	for _, file := range imageProcessFileList {
+		inputPath := filepath.Join(root.Name(), file.original.ID)
+		targetPath := filepath.Join(root.Name(), file.current.ID)
+		preprocessCmd, args, err := services.BuildImagePreprocessCmd(payload.Config, inputPath, targetPath)
+		if err != nil {
+			return err
 		}
-
+		if len(args) > 0 {
+			preprocessed = true
+			if _, err := utils.RunCommand(preprocessCmd, args...); err != nil {
+				return err
+			}
+		}
 	}
 
 	// 第二步：遍历列表，按配置把图片拼接为一个结果。
-	appendArg, err := getMagickAppendArg(payload.Config)
-	if err != nil {
-		return err
-	}
 	if payload.Config.AppendEnabled && len(imageProcessFileList) > 1 {
+		appendID := fmt.Sprintf("merge_process_%s", gonanoid.Must(6))
+		appendPath := filepath.Join(root.Name(), appendID)
 		inputPaths := lo.Map(imageProcessFileList, func(file imageProcessFile, _ int) string {
 			return filepath.Join(root.Name(), file.current.ID)
 		})
-		id := fmt.Sprintf("merge_process_%s", gonanoid.Must(6))
-		appendPath := filepath.Join(root.Name(), id)
-		args := append(inputPaths, appendArg...)
-		args = append(args, strconv.Itoa(payload.Config.AppendOffset), "png:"+appendPath)
-		if _, err := services.ConvertImageWithMagick(args...); err != nil {
+		appendCmd, args, err := services.BuildImageAppendCmd(payload.Config, inputPaths, appendPath)
+		if err != nil {
+			return err
+		}
+		if _, err := utils.RunCommand(appendCmd, args...); err != nil {
 			return err
 		}
 		lo.ForEach(inputPaths, func(path string, _ int) {
@@ -138,7 +129,7 @@ func ProcessImage(_ context.Context, task *asynq.Task) error {
 		})
 		imageProcessFileList = []imageProcessFile{{
 			current: imageProcessFileInfo{
-				ID:       id,
+				ID:       appendID,
 				MimeType: "image/png",
 			},
 		}}
@@ -214,76 +205,6 @@ func finalizeImageProcessFile(root *os.Root, file *imageProcessFile, config Imag
 		}
 	}
 	return file, nil
-}
-
-func getMagickPreProgressArgs(config ImageProcessTaskConfig) ([]string, error) {
-	args := make([]string, 0, 10)
-
-	if config.RemoveMetadata {
-		args = append(args, "-strip")
-	}
-
-	if config.ResizeEnabled {
-		switch strings.ToLower(config.ResizeMode) {
-		case "fixed":
-			if config.ResizeValue < 1 {
-				return nil, fmt.Errorf("%w: resize_value must be positive", ErrInvalidImageConfig)
-			}
-			switch strings.ToLower(config.ResizeBy) {
-			case "width":
-				args = append(args, "-resize", fmt.Sprintf("%dx", config.ResizeValue))
-			case "height":
-				args = append(args, "-resize", fmt.Sprintf("x%d", config.ResizeValue))
-			default:
-				return nil, fmt.Errorf("%w: resize_by must be width or height", ErrInvalidImageConfig)
-			}
-		case "percent":
-			if config.ResizePercent < 1 || config.ResizePercent > 100 {
-				return nil, fmt.Errorf("%w: resize_percent must be between 1 and 100", ErrInvalidImageConfig)
-			}
-			args = append(args, "-resize", strconv.Itoa(config.ResizePercent)+"%")
-		default:
-			return nil, fmt.Errorf("%w: resize_mode must be fixed or percent", ErrInvalidImageConfig)
-		}
-	}
-
-	switch config.Rotate {
-	case 0:
-	case 90, 180, 270:
-		args = append(args, "-rotate", strconv.Itoa(config.Rotate))
-	default:
-		return nil, fmt.Errorf("%w: rotate must be 0, 90, 180, or 270", ErrInvalidImageConfig)
-	}
-
-	switch strings.ToLower(config.Flip) {
-	case "", "none":
-	case "horizontal":
-		args = append(args, "-flop")
-	case "vertical":
-		args = append(args, "-flip")
-	default:
-		return nil, fmt.Errorf("%w: flip must be none, horizontal, or vertical", ErrInvalidImageConfig)
-	}
-
-	if config.Grayscale {
-		args = append(args, "-colorspace", "Gray")
-	}
-
-	return args, nil
-}
-
-func getMagickAppendArg(config ImageProcessTaskConfig) ([]string, error) {
-	if !config.AppendEnabled {
-		return nil, nil
-	}
-	switch strings.ToLower(config.Append) {
-	case "horizontal":
-		return []string{"+smush"}, nil
-	case "vertical":
-		return []string{"-smush"}, nil
-	default:
-		return nil, fmt.Errorf("%w: append must be horizontal or vertical", ErrInvalidImageConfig)
-	}
 }
 
 func imageTargetExt(mimeType string, config ImageProcessTaskConfig) (string, error) {
