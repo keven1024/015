@@ -84,7 +84,10 @@ jobs:
         needs: [build-app, build-worker]
         steps:
             - name: Send deployment webhook
+              env:
+                  DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+                  DEPLOY_API_KEY: ${{ secrets.DEPLOY_API_KEY }}
               run: |
-                  curl -X POST http://192.168.100.5:8364/v1/update \
+                  curl -X POST http://${DEPLOY_HOST}/v1/update?container=015-app,015-worker \
                     -H "Content-Type: application/json" \
-                    -H "Authorization: Bearer helloworld"
+                    -H "Authorization: Bearer ${DEPLOY_API_KEY}"
