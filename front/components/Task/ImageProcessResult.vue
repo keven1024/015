@@ -31,7 +31,7 @@ const isDownloading = ref(false)
 
 const goHome = () => router.push('/')
 const getSizeRatio = (item: ImageProcessResultItem) =>
-    item.original && item.original.size > 0 ? (item.current.size / item.original.size) * 100 : undefined
+    item.original && item.original.size > 0 ? -(1 - item.current.size / item.original.size) * 100 : undefined
 
 const handleDownload = async (item: ImageProcessResultItem, index: number) => {
     if (isDownloading.value) return
@@ -95,7 +95,7 @@ const handleDownload = async (item: ImageProcessResultItem, index: number) => {
                 <div class="flex flex-wrap items-center gap-1.5">
                     <span class="truncate text-sm font-medium tabular-nums">{{ filesize(item.current.size) }}</span>
                     <span
-                        v-if="getSizeRatio(item) !== undefined"
+                        v-if="!!getSizeRatio(item)"
                         class="rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums"
                         :class="
                             item.original && item.current.size > item.original.size
