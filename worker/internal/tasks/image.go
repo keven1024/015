@@ -157,13 +157,7 @@ func ProcessImage(_ context.Context, task *asynq.Task) error {
 			}
 			targetExt = mimeExt
 		}
-		compressionInputID := file.current.ID + "." + targetExt
-		if err := root.Rename(file.current.ID, compressionInputID); err != nil {
-			return fmt.Errorf("rename image %q with extension: %w", file.current.ID, err)
-		}
-		compressionInputPath := filepath.Join(root.Name(), compressionInputID)
-		defer os.Remove(compressionInputPath) //nolint:errcheck
-		compressionCmd, compressionArgs, err := services.BuildImageCompressionCmd(payload.Config, targetExt, compressionInputPath, path)
+		compressionCmd, compressionArgs, err := services.BuildImageCompressionCmd(payload.Config, targetExt, path, path)
 		if err != nil {
 			return err
 		}
@@ -172,16 +166,6 @@ func ProcessImage(_ context.Context, task *asynq.Task) error {
 				return err
 			}
 		}
-		_, err = root.Stat(file.current.ID)
-		if err != nil && !os.IsNotExist(err) {
-			return fmt.Errorf("stat compressed image %q: %w", file.current.ID, err)
-		}
-		if os.IsNotExist(err) {
-			if err := root.Rename(compressionInputID, file.current.ID); err != nil {
-				return fmt.Errorf("restore image %q: %w", file.current.ID, err)
-			}
-		}
-
 		width, height, err := services.GetImageDimensions(path)
 		if err != nil {
 			return err

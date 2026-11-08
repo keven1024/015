@@ -190,22 +190,9 @@ func BuildImageCompressionCmd(config ImageProcessTaskConfig, targetExt, inputPat
 				"--quality=0-" + strconv.Itoa(config.CompressionQuality),
 				"--output", targetPath, inputPath,
 			}, nil
-		case "jpg", "jpeg":
-			return "cjpeg", []string{
-				"-quality", strconv.Itoa(config.CompressionQuality),
-				"-optimize", "-progressive", "-outfile", targetPath, inputPath,
-			}, nil
 		case "gif":
 			lossiness := 100 - config.CompressionQuality
 			return "gifsicle", []string{"--optimize=3", "--lossy=" + strconv.Itoa(lossiness), inputPath, "--output", targetPath}, nil
-		case "webp":
-			return "cwebp", []string{"-q", strconv.Itoa(config.CompressionQuality), inputPath, "-o", targetPath}, nil
-		case "avif":
-			return "avifenc", []string{"-q", strconv.Itoa(min(config.CompressionQuality, 99)), inputPath, targetPath}, nil
-		case "jxl":
-			return "cjxl", []string{"-q", strconv.Itoa(min(config.CompressionQuality, 99)), inputPath, targetPath}, nil
-		case "heic":
-			return "heif-enc", []string{"-q", strconv.Itoa(min(config.CompressionQuality, 99)), "-o", targetPath, inputPath}, nil
 		}
 		args = append(args, "-quality", strconv.Itoa(config.CompressionQuality))
 	}
@@ -217,16 +204,8 @@ func BuildImageCompressionCmd(config ImageProcessTaskConfig, targetExt, inputPat
 			return "oxipng", []string{"-o", "6", "--out", targetPath, inputPath}, nil
 		case "gif":
 			return "gifsicle", []string{"--optimize=3", inputPath, "--output", targetPath}, nil
-		case "webp":
-			return "cwebp", []string{"-lossless", "-z", "9", inputPath, "-o", targetPath}, nil
-		case "avif":
-			return "avifenc", []string{"--lossless", inputPath, targetPath}, nil
-		case "jxl":
-			return "cjxl", []string{"-d", "0", inputPath, targetPath}, nil
 		case "svg":
 			return "svgo", []string{inputPath, "-o", targetPath}, nil
-		case "heic":
-			return "heif-enc", []string{"-L", "-o", targetPath, inputPath}, nil
 		}
 	}
 	if len(args) == 0 {
