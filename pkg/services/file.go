@@ -27,9 +27,32 @@ func SetFileRemoveTask(fileId string, expire time.Duration) error {
 		asynq.TaskID(fileId),
 		asynq.MaxRetry(0),
 	)
-	if errors.Is(err, asynq.ErrTaskIDConflict) {
+	if !errors.Is(err, asynq.ErrTaskIDConflict) {
+		return err
+	}
+
+	inspector := utils.GetQueueInspector()
+	existing, err := inspector.GetTaskInfo("default", fileId)
+	if err != nil {
+		return err
+	}
+	if existing == nil || existing.Type != "file-remove" {
+		return asynq.ErrTaskIDConflict
+	}
+	switch existing.State {
+	case asynq.TaskStatePending, asynq.TaskStateScheduled, asynq.TaskStateRetry, asynq.TaskStateArchived:
+		if err := inspector.DeleteTask("default", fileId); err != nil && !errors.Is(err, asynq.ErrTaskNotFound) {
+			return err
+		}
+	default:
 		return nil
 	}
+	_, err = client.Enqueue(
+		asynq.NewTask("file-remove", payload),
+		asynq.ProcessIn(expire),
+		asynq.TaskID(fileId),
+		asynq.MaxRetry(0),
+	)
 	return err
 }
 

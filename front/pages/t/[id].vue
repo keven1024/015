@@ -1,17 +1,11 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
-import ImageProcessResult from '@/components/Result/ImageProcessResult.vue'
+import ImageProcessResult from '@/components/Task/ImageProcessResult.vue'
 import TextTranslateResult from '@/components/Result/TextTranslateResult.vue'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ArrowLeft, RefreshCw } from '@lucide/vue'
 import { toast } from 'vue-sonner'
-
-type TaskData = {
-    type?: string
-    status?: string
-    err?: { message?: string } | string
-    data?: Record<string, any>
-}
+import type { TaskData } from '@/components/Task/types'
 
 const inProgressStatuses = new Set(['pending', 'processing', 'scheduled', 'active'])
 const isInProgress = (status?: string) => Boolean(status && inProgressStatuses.has(status))
@@ -36,8 +30,7 @@ const taskList = [
     { key: 'file-image-convert', component: ImageProcessResult },
 ]
 
-const taskKey = computed(() => data.value?.type)
-const renderComponent = computed(() => taskList.find(({ key }) => key === taskKey.value)?.component)
+const renderComponent = computed(() => taskList.find(({ key }) => key === data.value?.type)?.component)
 const isLoadingTask = computed(() => isLoading.value || isInProgress(data.value?.status))
 const taskErrorMessage = computed(() => {
     if (isError.value || !data.value) return '任务不存在或已过期'
