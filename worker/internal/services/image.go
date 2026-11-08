@@ -176,9 +176,6 @@ func BuildImageCompressionCmd(config ImageProcessTaskConfig, targetExt, inputPat
 	if !config.CompressionEnabled {
 		return "", nil, nil
 	}
-	if lo.Contains([]string{"jpg", "jpeg"}, targetExt) && config.LossyCompression && config.LosslessCompression {
-		return "", nil, fmt.Errorf("%w: lossy and lossless compression cannot both be enabled for JPEG", ErrInvalidImageConfig)
-	}
 
 	args := make([]string, 0, 4)
 	// 有损压缩
@@ -194,7 +191,7 @@ func BuildImageCompressionCmd(config ImageProcessTaskConfig, targetExt, inputPat
 				"--output", targetPath, inputPath,
 			}, nil
 		case "jpg", "jpeg":
-			return "mozjpeg", []string{
+			return "cjpeg", []string{
 				"-quality", strconv.Itoa(config.CompressionQuality),
 				"-optimize", "-progressive", "-outfile", targetPath, inputPath,
 			}, nil
