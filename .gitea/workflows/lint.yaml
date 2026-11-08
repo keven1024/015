@@ -6,7 +6,41 @@ on:
             - '**'
 
 jobs:
+    changes:
+        runs-on: ubuntu-latest
+        outputs:
+            front: ${{ steps.filter.outputs.front }}
+            backend: ${{ steps.filter.outputs.backend }}
+            worker: ${{ steps.filter.outputs.worker }}
+        steps:
+            - uses: actions/checkout@v6
+              with:
+                  fetch-depth: 0
+            - uses: dorny/paths-filter@v4
+              id: filter
+              with:
+                  base: ${{ gitea.ref }}
+                  filters: |
+                      front:
+                          - 'front/**'
+                          - 'package.json'
+                          - 'pnpm-lock.yaml'
+                          - 'pnpm-workspace.yaml'
+                          - '.prettierrc'
+                      backend:
+                          - 'backend/**'
+                          - 'pkg/**'
+                          - 'go.work'
+                          - 'go.work.sum'
+                      worker:
+                          - 'worker/**'
+                          - 'pkg/**'
+                          - 'go.work'
+                          - 'go.work.sum'
+
     lint-front:
+        needs: changes
+        if: needs.changes.outputs.front == 'true'
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v6
@@ -17,6 +51,8 @@ jobs:
               run: pnpm lint:front
 
     lint-backend:
+        needs: changes
+        if: needs.changes.outputs.backend == 'true'
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v6
@@ -33,6 +69,8 @@ jobs:
                   working-directory: backend
 
     lint-worker:
+        needs: changes
+        if: needs.changes.outputs.worker == 'true'
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v6
