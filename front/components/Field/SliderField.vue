@@ -40,6 +40,7 @@ const sliderValue = computed({
             :max="props.max"
             :step="props.step"
             :aria-invalid="!!errorMessage || undefined"
+            data-vaul-no-drag
             class="relative flex h-5 w-full touch-none items-center select-none"
         >
             <SliderTrack class="relative h-2 w-full grow overflow-hidden rounded-full bg-primary/15">

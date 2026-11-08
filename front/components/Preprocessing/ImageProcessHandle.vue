@@ -13,13 +13,10 @@ const props = defineProps<{
     file: File[]
     onFileHandle: (props: FileShareHandleProps) => void
 }>()
-
-const isJpegTarget = (values: Record<string, any>) =>
-    values.convert_enabled && ['jpg', 'jpeg'].includes(String(values.target_ext ?? '').toLowerCase())
 </script>
 
 <template>
-    <VeeForm v-slot="{ values, validate }">
+    <VeeForm v-slot="{ values, validate, setFieldValue }">
         <div class="flex max-h-[75vh] flex-col gap-4">
             <div class="flex flex-col gap-1">
                 <h2 class="text-lg font-bold">{{ t('page.shareOptions.imageProcess.title') }}</h2>
@@ -70,7 +67,11 @@ const isJpegTarget = (values: Record<string, any>) =>
                     <div v-if="values.compression_enabled" class="flex flex-col gap-3">
                         <div class="flex items-start gap-3">
                             <div class="flex-1">
-                                <SwitchField name="lossy_compression" :label="t('page.shareOptions.imageProcess.compression.lossy')" />
+                                <SwitchField
+                                    name="lossy_compression"
+                                    :label="t('page.shareOptions.imageProcess.compression.lossy')"
+                                    @update:model-value="(enabled: boolean) => enabled && setFieldValue('lossless_compression', false)"
+                                />
                             </div>
                             <div v-if="values.lossy_compression" class="flex-1">
                                 <SliderField
@@ -85,7 +86,7 @@ const isJpegTarget = (values: Record<string, any>) =>
                         <SwitchField
                             name="lossless_compression"
                             :label="t('page.shareOptions.imageProcess.compression.lossless')"
-                            :rules="(value: boolean) => !value || !isJpegTarget(values)"
+                            @update:model-value="(enabled: boolean) => enabled && setFieldValue('lossy_compression', false)"
                         />
                     </div>
                 </section>
