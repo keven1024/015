@@ -92,7 +92,6 @@ func ProcessImage(_ context.Context, task *asynq.Task) error {
 	}
 
 	// 第一步：遍历列表，执行预处理参数；mogrify 原地修改当前临时文件。
-	preprocessed := false
 	for _, file := range imageProcessFileList {
 		inputPath := filepath.Join(root.Name(), file.original.ID)
 		targetPath := filepath.Join(root.Name(), file.current.ID)
@@ -101,7 +100,6 @@ func ProcessImage(_ context.Context, task *asynq.Task) error {
 			return err
 		}
 		if len(args) > 0 {
-			preprocessed = true
 			if _, err := utils.RunCommand(preprocessCmd, args...); err != nil {
 				return err
 			}
@@ -186,107 +184,4 @@ func ProcessImage(_ context.Context, task *asynq.Task) error {
 	return taskmodel.SetRedisTaskInfo(task.ResultWriter().TaskID(), task.Type(), map[string]any{
 		"data": map[string]any{"files": resultFiles},
 	})
-}
-
-func finalizeImageProcessFile(root *os.Root, file *imageProcessFile, config ImageProcessTaskConfig, preprocessed bool) (*imageProcessFile, error) {
-	targetExt, err := imageTargetExt(file.current.MimeType, config)
-	if err != nil {
-		return nil, err
-	}
-
-	currentPath := filepath.Join(root.Name(), file.current.ID)
-
-	if !config.ConvertEnabled && !config.CompressionEnabled && !preprocessed && file.original != nil {
-		file.current = *file.original
-		return file, nil
-	}
-
-	compressionArgs, err := getMagickCompressionArgs(config, targetExt)
-	if err != nil {
-		return nil, err
-	}
-
-	// 先转换格式，输出仍写入当前临时文件。
-	if config.ConvertEnabled {
-		sourceExt, err := imageTargetExt(file.current.MimeType, ImageProcessTaskConfig{})
-		if err != nil {
-			return nil, err
-		}
-		if sourceExt != targetExt {
-			args := []string{currentPath}
-			if targetExt == "jpg" || targetExt == "jpeg" {
-				args = append(args, "-background", "white", "-flatten")
-			}
-			args = append(args, targetExt+":"+currentPath)
-			if _, err := services.ConvertImageWithMagick(args...); err != nil {
-				return nil, err
-			}
-		}
-	}
-
-	// 再对转换后的临时文件执行压缩。
-	if config.CompressionEnabled && len(compressionArgs) > 0 {
-		args := append(compressionArgs, currentPath)
-		if _, err := services.ModifyImageWithMagick(args...); err != nil {
-			return nil, err
-		}
-	}
-	return file, nil
-}
-
-func imageTargetExt(mimeType string, config ImageProcessTaskConfig) (string, error) {
-	if config.ConvertEnabled {
-		ext := strings.ToLower(strings.TrimPrefix(config.TargetExt, "."))
-		if !supportedImageExts[ext] {
-			return "", fmt.Errorf("%w: unsupported target extension", ErrInvalidImageConfig)
-		}
-		return ext, nil
-	}
-
-	extensions, err := mime.ExtensionsByType(mimeType)
-	if err != nil {
-		return "", fmt.Errorf("%w: cannot determine image extension", ErrInvalidImageConfig)
-	}
-	for _, ext := range extensions {
-		ext = strings.ToLower(strings.TrimPrefix(ext, "."))
-		if ext == "jpeg" {
-			return "jpg", nil
-		}
-		if supportedImageExts[ext] {
-			return ext, nil
-		}
-	}
-	return "", fmt.Errorf("%w: cannot determine image extension", ErrInvalidImageConfig)
-}
-
-func getMagickCompressionArgs(config ImageProcessTaskConfig, targetExt string) ([]string, error) {
-	if !config.CompressionEnabled {
-		return nil, nil
-	}
-
-	args := make([]string, 0, 4)
-	if config.LossyCompression {
-		if config.CompressionQuality < 1 || config.CompressionQuality > 100 {
-			return nil, fmt.Errorf("%w: compression_quality must be between 1 and 100", ErrInvalidImageConfig)
-		}
-		args = append(args, "-quality", strconv.Itoa(config.CompressionQuality))
-	}
-	if config.LosslessCompression {
-		if targetExt == "jpg" || targetExt == "jpeg" {
-			return nil, fmt.Errorf("%w: lossless compression is not supported for JPEG", ErrInvalidImageConfig)
-		}
-		switch targetExt {
-		case "webp":
-			args = append(args, "-define", "webp:lossless=true")
-		case "png":
-			args = append(args, "-define", "png:compression-level=9")
-		}
-	}
-	return args, nil
-}
-
-var supportedImageExts = map[string]bool{
-	"jpg": true, "jpeg": true, "png": true, "gif": true, "webp": true,
-	"apng": true, "avif": true, "jxl": true, "svg": true, "bmp": true,
-	"tiff": true, "heic": true, "ico": true,
 }
