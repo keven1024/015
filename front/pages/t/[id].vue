@@ -5,7 +5,7 @@ import TextTranslateResult from '@/components/Result/TextTranslateResult.vue'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ArrowLeft, RefreshCw } from '@lucide/vue'
 import { toast } from 'vue-sonner'
-import type { TaskData } from '@/components/Task/types'
+import { TaskType, type TaskData, type TaskRenderItem } from '@/components/Task/types'
 
 const inProgressStatuses = new Set(['pending', 'processing', 'scheduled', 'active'])
 const isInProgress = (status?: string) => Boolean(status && inProgressStatuses.has(status))
@@ -25,12 +25,12 @@ const { data, isLoading, isError, isFetching, refetch } = useQuery({
     retry: false,
 })
 
-const taskList = [
-    { key: 'text-translate', component: TextTranslateResult },
-    { key: 'file-image-convert', component: ImageProcessResult },
+const renderTasks: TaskRenderItem[] = [
+    { key: TaskType.TextTranslate, component: TextTranslateResult },
+    { key: TaskType.FileImageConvert, component: ImageProcessResult },
 ]
 
-const renderComponent = computed(() => taskList.find(({ key }) => key === data.value?.type)?.component)
+const renderComponent = computed(() => renderTasks.find(({ key }) => key === data.value?.type)?.component)
 const isLoadingTask = computed(() => isLoading.value || isInProgress(data.value?.status))
 const taskErrorMessage = computed(() => {
     if (isError.value || !data.value) return '任务不存在或已过期'
