@@ -292,6 +292,12 @@
                 "title": "共有QRコード"
             }
         },
+        "task": {
+            "notFound": "タスクが見つからないか、有効期限が切れています",
+            "somethingWentWrong": "問題が発生しました",
+            "goBack": "戻る",
+            "refresh": "更新"
+        },
         "shareManage": {
             "title": "共有の管理",
             "basicInfo": "基本情報",

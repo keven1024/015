@@ -302,6 +302,12 @@
                 "title": "Share QR code"
             }
         },
+        "task": {
+            "notFound": "Task not found or expired",
+            "somethingWentWrong": "Something went wrong",
+            "goBack": "Go back",
+            "refresh": "Refresh"
+        },
         "shareManage": {
             "title": "Share management",
             "basicInfo": "Basic information",

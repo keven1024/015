@@ -302,6 +302,12 @@
                 "title": "分享二维码"
             }
         },
+        "task": {
+            "notFound": "任务不存在或已过期",
+            "somethingWentWrong": "出错了",
+            "goBack": "返回",
+            "refresh": "刷新"
+        },
         "shareManage": {
             "title": "分享管理",
             "basicInfo": "基本信息",

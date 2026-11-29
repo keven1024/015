@@ -295,6 +295,12 @@
                 "title": "QR-Code zum Teilen"
             }
         },
+        "task": {
+            "notFound": "Aufgabe nicht gefunden oder abgelaufen",
+            "somethingWentWrong": "Etwas ist schiefgelaufen",
+            "goBack": "Zurück",
+            "refresh": "Aktualisieren"
+        },
         "shareManage": {
             "title": "Freigabe verwalten",
             "basicInfo": "Grundinformationen",

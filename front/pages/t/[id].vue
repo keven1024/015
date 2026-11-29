@@ -11,6 +11,7 @@ const inProgressStatuses = new Set(['pending', 'processing', 'scheduled', 'activ
 const isInProgress = (status?: string) => Boolean(status && inProgressStatuses.has(status))
 const getErrorMessage = (error?: TaskData['err']) => (typeof error === 'string' ? error : error?.message)
 
+const { t } = useI18n()
 const route = useRoute()
 const id = computed(() => String(route.params.id ?? ''))
 
@@ -33,7 +34,7 @@ const renderTasks: TaskRenderItem[] = [
 const renderComponent = computed(() => renderTasks.find(({ key }) => key === data.value?.type)?.component)
 const isLoadingTask = computed(() => isLoading.value || isInProgress(data.value?.status))
 const taskErrorMessage = computed(() => {
-    if (isError.value || !data.value) return '任务不存在或已过期'
+    if (isError.value || !data.value) return t('page.task.notFound')
     return getErrorMessage(data.value.err)
 })
 
@@ -58,15 +59,15 @@ watch(
 
         <component v-else-if="renderComponent && !!data?.data" :is="renderComponent" :data="data.data" />
         <div v-else class="flex flex-col items-center gap-4 py-8 text-center">
-            <p class="text-sm">{{ taskErrorMessage ?? '出错了' }}</p>
+            <p class="text-sm">{{ taskErrorMessage ?? t('page.task.somethingWentWrong') }}</p>
             <div class="flex flex-wrap justify-center gap-2">
                 <Button variant="outline" @click="goBack">
                     <ArrowLeft class="size-4" />
-                    返回
+                    {{ t('page.task.goBack') }}
                 </Button>
                 <Button :disabled="isFetching" @click="refetch()">
                     <RefreshCw class="size-4" :class="{ 'animate-spin': isFetching }" />
-                    刷新
+                    {{ t('page.task.refresh') }}
                 </Button>
             </div>
         </div>

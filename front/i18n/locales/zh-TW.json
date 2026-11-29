@@ -302,6 +302,12 @@
                 "title": "分享 QR Code"
             }
         },
+        "task": {
+            "notFound": "任務不存在或已過期",
+            "somethingWentWrong": "發生錯誤",
+            "goBack": "返回",
+            "refresh": "重新整理"
+        },
         "shareManage": {
             "title": "分享管理",
             "basicInfo": "基本資訊",

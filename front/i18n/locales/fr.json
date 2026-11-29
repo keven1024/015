@@ -295,6 +295,12 @@
                 "title": "Code QR de partage"
             }
         },
+        "task": {
+            "notFound": "Tâche introuvable ou expirée",
+            "somethingWentWrong": "Une erreur est survenue",
+            "goBack": "Retour",
+            "refresh": "Actualiser"
+        },
         "shareManage": {
             "title": "Gestion du partage",
             "basicInfo": "Informations générales",

@@ -292,6 +292,12 @@
                 "title": "공유 QR 코드"
             }
         },
+        "task": {
+            "notFound": "작업을 찾을 수 없거나 만료되었습니다",
+            "somethingWentWrong": "문제가 발생했습니다",
+            "goBack": "뒤로 가기",
+            "refresh": "새로고침"
+        },
         "shareManage": {
             "title": "공유 관리",
             "basicInfo": "기본 정보",
