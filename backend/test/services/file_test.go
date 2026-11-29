@@ -6,9 +6,11 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	sharemodel "pkg/models/share"
 	"strings"
 	"testing"
+
+	"backend/internal/services"
+	sharemodel "pkg/models/share"
 
 	"github.com/klauspost/compress/s2"
 	"github.com/klauspost/compress/snappy"
@@ -55,7 +57,7 @@ func TestGenerateCompressedTarFiles(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			archiveName, err := GenerateCompressFiles("share", files, root, test.target)
+			archiveName, err := services.GenerateCompressFiles("share", files, root, test.target)
 			require.NoError(t, err)
 			require.True(t, strings.HasSuffix(archiveName, "."+test.target))
 
@@ -84,7 +86,7 @@ func TestCreateFileSlice(t *testing.T) {
 	defer root.Close() //nolint:errcheck
 	fileId := "file-1"
 
-	filePath, err := CreateFileSlice(fileId, root, bytes.NewReader([]byte("slice-0")), 0)
+	filePath, err := services.CreateFileSlice(fileId, root, bytes.NewReader([]byte("slice-0")), 0)
 	require.NoError(t, err)
 	require.Equal(t, filepath.Join(uploadPath, fileId+"_tmp"), filePath)
 
@@ -93,7 +95,7 @@ func TestCreateFileSlice(t *testing.T) {
 	require.Equal(t, "slice-0", string(content))
 
 	// 再次写入不同索引，目录应已存在且可继续写入
-	_, err = CreateFileSlice(fileId, root, bytes.NewReader([]byte("slice-1")), 1)
+	_, err = services.CreateFileSlice(fileId, root, bytes.NewReader([]byte("slice-1")), 1)
 	require.NoError(t, err)
 	content, err = os.ReadFile(filepath.Join(filePath, "1"))
 	require.NoError(t, err)
@@ -115,7 +117,7 @@ func TestMergeFileSlices(t *testing.T) {
 		require.NoError(t, os.WriteFile(filepath.Join(slicesPath, name), []byte(content), 0600))
 	}
 
-	err = MergeFileSlices(fileId, root, []int{0, 1, 2})
+	err = services.MergeFileSlices(fileId, root, []int{0, 1, 2})
 	require.NoError(t, err)
 
 	merged, err := os.ReadFile(filepath.Join(uploadPath, fileId))
@@ -134,9 +136,9 @@ func TestFileIDPathTraversal(t *testing.T) {
 	defer root.Close() //nolint:errcheck
 
 	fileId := "../outside"
-	_, err = CreateFileSlice(fileId, root, bytes.NewReader([]byte("data")), 0)
+	_, err = services.CreateFileSlice(fileId, root, bytes.NewReader([]byte("data")), 0)
 	require.Error(t, err)
 
-	err = MergeFileSlices(fileId, root, []int{0})
+	err = services.MergeFileSlices(fileId, root, []int{0})
 	require.Error(t, err)
 }
