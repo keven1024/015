@@ -36,7 +36,7 @@
     "license": "ISC",
     "devDependencies": {
         "concurrently": "^9.2.5",
-        "lefthook": "^2.2.2",
+        "lefthook": "^2.2.4",
         "prettier": "^3.10.1"
     },
     "packageManager": "pnpm@12.11.2+sha512.25a51652a196785af5f28bda6dfe8dc582ebefa4ac1d180221ce1390231c5fb76637822ea4b6e4633ce74acdcb0a77f725af11bad38177fdeddaee818a955cb9"

@@ -11,7 +11,7 @@
     },
     "dependencies": {
         "@internationalized/date": "^3.12.4",
-        "@lucide/vue": "^1.82.0",
+        "@lucide/vue": "^1.83.0",
         "@number-flow/vue": "^0.5.2",
         "@nuxt/image": "^2.2.1",
         "@nuxtjs/i18n": "^10.7.0",

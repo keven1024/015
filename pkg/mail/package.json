@@ -9,13 +9,13 @@
         "export:ci": "email export"
     },
     "dependencies": {
-        "react": "19.2.4",
-        "react-dom": "19.2.4",
-        "react-email": "6.0.7"
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "react-email": "^6.11.17"
     },
     "devDependencies": {
-        "@react-email/ui": "6.0.7",
-        "@types/react": "19.2.14",
-        "@types/react-dom": "19.2.3"
+        "@react-email/ui": "^6.11.17",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0"
     }
 }
