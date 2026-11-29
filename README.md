@@ -69,7 +69,7 @@ Replace `share.download_secret`, `share.password_salt`, and `share.session_salt`
 
 Visit `http://localhost:8080`. Uploaded files are stored in `uploads/` in the current directory. The example Compose does not configure a persistent Redis volume; configure persistence and backups as appropriate for your deployment.
 
-The app image defaults to trusting Cloudflare's proxy IP ranges. To override them, set `TRUSTED_PROXY_IPS` in the app's Compose `environment` to a space-separated list of IP addresses or CIDR ranges (see the example in `docker-compose.yml`). Keep the list current. `CLIENT_IP_HEADERS` sets the space-separated headers Caddy uses to identify the client IP, defaulting to `CF-Connecting-IP`; ensure trusted proxies set these headers safely. Recreate the app container after changing the environment.
+The app image defaults to trusting Cloudflare's proxy IP ranges and `172.17.0.0/24` for Docker bridge proxies. To override them, set `TRUSTED_PROXY_IPS` in the app's Compose `environment` to a space-separated list of IP addresses or CIDR ranges (see the example in `docker-compose.yml`). Keep the list current and restrict it to proxies you trust. `CLIENT_IP_HEADERS` sets the space-separated headers Caddy uses to identify the client IP, defaulting to `CF-Connecting-IP`; ensure trusted proxies set these headers safely. Recreate the app container after changing the environment.
 
 ## 🏗️ Technical Architecture
 
