@@ -1,0 +1,23 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: front-lint
+      run: sh -c 'pnpm nuxt typecheck' -- {staged_files}
+      root: "front/"
+      glob:
+        - "front/*.{js,jsx,ts,tsx,vue}"
+        - "front/**/*.{js,jsx,ts,tsx,vue}"
+    - name: backend-lint
+      run: sh -c 'cd backend && golangci-lint run' -- {staged_files}
+      glob:
+        - "backend/**"
+        - "pkg/**"
+        - "go.work"
+        - "go.work.sum"
+    - name: worker-lint
+      run: sh -c 'cd worker && golangci-lint run' -- {staged_files}
+      glob:
+        - "worker/**"
+        - "pkg/**"
+        - "go.work"
+        - "go.work.sum"

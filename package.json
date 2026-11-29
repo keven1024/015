@@ -16,7 +16,7 @@
         "test:worker": "cd worker && go test -v ./test/...",
         "test": "concurrently -n backend,worker -c green,yellow 'pnpm:test:backend' 'pnpm:test:worker'",
         "prepare": "if [ -z \"$CI\" ]; then concurrently -n git,backend -c blue,green 'pnpm:prepare:git' 'pnpm:prepare:backend'; fi",
-        "prepare:git": "husky",
+        "prepare:git": "lefthook install --reset-hooks-path",
         "prepare:backend": "go install github.com/air-verse/air@latest",
         "up-deps": "concurrently -n backend,worker,models,utils,services,geoip,mail,i18n -c green,yellow,blue,magenta,cyan,white,gray,red 'pnpm:up-deps:backend' 'pnpm:up-deps:worker' 'pnpm:up-deps:models' 'pnpm:up-deps:utils' 'pnpm:up-deps:services' 'pnpm:up-deps:geoip' 'pnpm:up-deps:mail' 'pnpm:up-deps:i18n'",
         "up-deps:backend": "cd backend && go get -u ./... && go mod tidy",
@@ -32,23 +32,11 @@
     "workspaces": [
         "front"
     ],
-    "husky": {
-        "hooks": {
-            "pre-commit": "npx lint-staged"
-        }
-    },
-    "lint-staged": {
-        "*.vue": "prettier --write",
-        "*.ts": "prettier --write",
-        "*.json": "prettier --write"
-    },
     "author": "",
     "license": "ISC",
     "devDependencies": {
         "concurrently": "^9.2.5",
-        "husky": "^9.1.7",
-        "lint-staged": "^15.5.2",
-        "prettier": "^3.10.1"
+        "lefthook": "^2.2.2"
     },
     "packageManager": "pnpm@12.11.2+sha512.25a51652a196785af5f28bda6dfe8dc582ebefa4ac1d180221ce1390231c5fb76637822ea4b6e4633ce74acdcb0a77f725af11bad38177fdeddaee818a955cb9"
 }
