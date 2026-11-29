@@ -4,9 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"math"
+	"pkg/infra"
 	filemodel "pkg/models/file"
 	pkgservices "pkg/services"
-	u "pkg/utils"
 	"time"
 
 	"github.com/hibiken/asynq"
@@ -34,7 +34,7 @@ func RemoveUpload(_ context.Context, task *asynq.Task) error {
 		return pkgservices.SetFileRemoveTask(payload.FileId, 0)
 	}
 
-	root, err := u.GetUploadDir()
+	root, err := infra.GetUploadDir()
 	if err != nil {
 		return err
 	}

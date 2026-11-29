@@ -5,6 +5,7 @@ import (
 	"backend/internal/utils"
 	"math"
 	"mime/multipart"
+	"pkg/infra"
 	filemodel "pkg/models/file"
 	statmodel "pkg/models/stat"
 	s "pkg/services"
@@ -34,7 +35,7 @@ func CreateUploadTask(c *echo.Context) error {
 	}
 
 	if fileInfo != nil {
-		root, err := u.GetUploadDir()
+		root, err := infra.GetUploadDir()
 		if err != nil {
 			return utils.HTTPErrorHandler(c, err)
 		}
@@ -54,7 +55,7 @@ func CreateUploadTask(c *echo.Context) error {
 			"chunks":     sliceList,
 		})
 	}
-	maxStorageSize, err := u.GetFileSize(u.GetConfig().Upload.Maximum)
+	maxStorageSize, err := u.GetFileSize(infra.GetConfig().Upload.Maximum)
 	if err != nil {
 		return utils.HTTPErrorHandler(c, err)
 	}
@@ -155,7 +156,7 @@ func UploadFileSlice(c *echo.Context) error {
 	}
 	defer file.Close() //nolint:errcheck
 
-	root, err := u.GetUploadDir()
+	root, err := infra.GetUploadDir()
 	if err != nil {
 		return utils.HTTPErrorHandler(c, err)
 	}
@@ -201,7 +202,7 @@ func FinishUploadTask(c *echo.Context) error {
 		return utils.HTTPErrorHandler(c, ErrUploadTaskExpired)
 	}
 
-	root, err := u.GetUploadDir()
+	root, err := infra.GetUploadDir()
 	if err != nil {
 		return utils.HTTPErrorHandler(c, err)
 	}

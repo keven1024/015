@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"pkg/infra"
 	filemodel "pkg/models/file"
 	taskmodel "pkg/models/task"
 	u "pkg/utils"
@@ -42,7 +43,7 @@ func ProcessImage(_ context.Context, task *asynq.Task) error {
 		return fmt.Errorf("%w: file_ids must not be empty", services.ErrInvalidImageConfig)
 	}
 
-	root, err := u.GetUploadDir()
+	root, err := infra.GetUploadDir()
 	if err != nil {
 		return err
 	}

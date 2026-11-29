@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
-	"pkg/utils"
+	"pkg/infra"
 	"syscall"
 	"time"
 
@@ -22,32 +22,32 @@ func main() {
 func run() int {
 	// 日志
 	var logger *zap.Logger
-	if utils.GetEnvWithDefault("node.env", "production") == "production" {
+	if infra.GetEnvWithDefault("node.env", "production") == "production" {
 		logger, _ = zap.NewProduction()
 	} else {
 		logger, _ = zap.NewDevelopment()
 	}
 	defer logger.Sync() //nolint:errcheck
 	zap.ReplaceGlobals(logger)
-	utils.LoadConfig()
+	infra.LoadConfig()
 	// redis
-	if err := utils.InitRedis(); err != nil {
+	if err := infra.InitRedis(); err != nil {
 		logger.Error("redis init failed", zap.Error(err))
 		return 1
 	}
-	defer utils.GetRedisClient().Close()
+	defer infra.GetRedisClient().Close()
 
-	if err := utils.InitAsynq(); err != nil {
+	if err := infra.InitAsynq(); err != nil {
 		logger.Error("asynq init failed", zap.Error(err))
 		return 1
 	}
-	defer utils.GetQueueClient().Close()    //nolint:errcheck
-	defer utils.GetQueueInspector().Close() //nolint:errcheck
+	defer infra.GetQueueClient().Close()    //nolint:errcheck
+	defer infra.GetQueueInspector().Close() //nolint:errcheck
 
 	e := echo.New()
 	// Without this, RealIP() returns 127.0.0.1 (Caddy's loopback proxy), not the real client.
 	e.IPExtractor = echo.ExtractIPFromXFFHeader(echo.TrustLoopback(true))
-	e.Filesystem = os.DirFS(utils.GetConfig().Upload.Path)
+	e.Filesystem = os.DirFS(infra.GetConfig().Upload.Path)
 	for _, middleware := range internal.Middlewares {
 		e.Use(middleware())
 	}
@@ -59,7 +59,7 @@ func run() int {
 	defer stop()
 
 	if err := (echo.StartConfig{
-		Address:         fmt.Sprintf(":%s", utils.GetEnvWithDefault("api.port", "5001")),
+		Address:         fmt.Sprintf(":%s", infra.GetEnvWithDefault("api.port", "5001")),
 		GracefulTimeout: 30 * time.Second,
 	}).Start(ctx, e); err != nil {
 		logger.Error("backend failed", zap.Error(err))

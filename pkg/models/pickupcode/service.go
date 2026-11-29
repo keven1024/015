@@ -3,14 +3,14 @@ package pickupcode
 import (
 	"context"
 	"fmt"
-	"pkg/utils"
+	"pkg/infra"
 	"time"
 
 	"github.com/redis/rueidis"
 )
 
 func GetRedisPickupData(pickupCode string) (string, error) {
-	rdb := utils.GetRedisClient()
+	rdb := infra.GetRedisClient()
 	ctx := context.Background()
 	shareId, err := rdb.Do(ctx, rdb.B().Get().Key(fmt.Sprintf("%s:%s", modelName, pickupCode)).Build()).ToString()
 	if rueidis.IsRedisNil(err) {
@@ -23,7 +23,7 @@ func GetRedisPickupData(pickupCode string) (string, error) {
 }
 
 func SetRedisPickupData(pickupCode string, shareId string) (bool, error) {
-	rdb := utils.GetRedisClient()
+	rdb := infra.GetRedisClient()
 	ctx := context.Background()
 	return rdb.Do(
 		ctx,

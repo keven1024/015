@@ -2,7 +2,7 @@ package stat
 
 import (
 	"context"
-	"pkg/utils"
+	"pkg/infra"
 	"strconv"
 
 	"github.com/redis/rueidis"
@@ -16,7 +16,7 @@ func getRedisStatKey(key StatZSetKey) string {
 // AppendRedisStat 将一条统计数据追加到指定的 zset 中。
 // timestamp 作为 zset score，data 作为 zset member，通常传入对应结构体的 JSON。
 func AppendRedisStat(key StatZSetKey, timestamp int64, data string) error {
-	rdb := utils.GetRedisClient()
+	rdb := infra.GetRedisClient()
 	return rdb.Do(
 		context.Background(),
 		rdb.B().Zadd().
@@ -29,7 +29,7 @@ func AppendRedisStat(key StatZSetKey, timestamp int64, data string) error {
 
 // GetRedisStatRange 获取指定时间戳范围内的统计数据及其 zset score。
 func GetRedisStatRange(key StatZSetKey, startTimestamp int64, endTimestamp int64) ([]RedisStatDataItem, error) {
-	rdb := utils.GetRedisClient()
+	rdb := infra.GetRedisClient()
 	values, err := rdb.Do(
 		context.Background(),
 		rdb.B().Zrangebyscore().

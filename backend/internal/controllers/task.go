@@ -3,8 +3,8 @@ package controllers
 import (
 	"backend/internal/controllers/task"
 	"backend/internal/utils"
+	"pkg/infra"
 	taskmodel "pkg/models/task"
-	u "pkg/utils"
 
 	"github.com/hibiken/asynq"
 	"github.com/labstack/echo/v5"
@@ -29,7 +29,7 @@ func CreateTask(c *echo.Context) error {
 		return utils.HTTPErrorHandler(c, err)
 	}
 
-	client := u.GetQueueClient()
+	client := infra.GetQueueClient()
 	info, err := client.Enqueue(asynq.NewTask(taskType, json), asynq.MaxRetry(0))
 	if err != nil {
 		return utils.HTTPErrorHandler(c, err)
@@ -54,7 +54,7 @@ func GetTask(c *echo.Context) error {
 		return utils.HTTPSuccessHandler(c, *taskInfo)
 	}
 
-	client := u.GetQueueInspector()
+	client := infra.GetQueueInspector()
 	queneTaskInfo, err := client.GetTaskInfo("default", taskId)
 	if err != nil {
 		return utils.HTTPErrorHandler(c, ErrTaskExpired)

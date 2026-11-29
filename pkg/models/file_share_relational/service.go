@@ -2,13 +2,13 @@ package file_share_relational
 
 import (
 	"context"
-	"pkg/utils"
+	"pkg/infra"
 
 	"github.com/redis/rueidis"
 )
 
 func GetRedisFileShareRelational(fileId string) ([]string, error) {
-	rdb := utils.GetRedisClient()
+	rdb := infra.GetRedisClient()
 	ctx := context.Background()
 	shareIDsData, err := rdb.Do(ctx, rdb.B().Hget().Key(modelName).Field(fileId).Build()).ToString()
 	if rueidis.IsRedisNil(err) {
@@ -22,14 +22,14 @@ func GetRedisFileShareRelational(fileId string) ([]string, error) {
 
 func SetRedisFileShareRelational(fileId string, handler func(shareIDs []string) []string) ([]string, error) {
 	var shareIDs []string
-	err := utils.WithLocker(context.Background(), RedisLockKey(fileId), 0, func(ctx context.Context) error {
+	err := infra.WithLocker(context.Background(), RedisLockKey(fileId), 0, func(ctx context.Context) error {
 		oldShareIDs, err := GetRedisFileShareRelational(fileId)
 		if err != nil {
 			return err
 		}
 		shareIDs = handler(oldShareIDs)
 
-		rdb := utils.GetRedisClient()
+		rdb := infra.GetRedisClient()
 		if len(shareIDs) == 0 {
 			return rdb.Do(ctx, rdb.B().Hdel().Key(modelName).Field(fileId).Build()).Error()
 		}

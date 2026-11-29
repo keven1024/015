@@ -3,14 +3,14 @@ package task
 import (
 	"context"
 	"fmt"
-	"pkg/utils"
+	"pkg/infra"
 	"time"
 
 	"github.com/redis/rueidis"
 )
 
 func GetRedisTaskInfo(taskId string) (*map[string]any, error) {
-	rdb := utils.GetRedisClient()
+	rdb := infra.GetRedisClient()
 	ctx := context.Background()
 	taskInfoData, err := rdb.Do(ctx, rdb.B().Get().Key(fmt.Sprintf("%s:%s", modelName, taskId)).Build()).ToString()
 	if rueidis.IsRedisNil(err) {
@@ -26,7 +26,7 @@ func SetRedisTaskInfo(taskId, taskType string, taskInfo map[string]any) error {
 	if taskType == "" {
 		return fmt.Errorf("task type must not be empty")
 	}
-	rdb := utils.GetRedisClient()
+	rdb := infra.GetRedisClient()
 	ctx := context.Background()
 	taskInfo["type"] = taskType
 	jsonData, err := DomainTaskInfoToJson(taskInfo)

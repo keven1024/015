@@ -8,7 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"pkg/utils"
+	"pkg/infra"
 	"strings"
 	"worker/internal/services/llm"
 
@@ -166,7 +166,7 @@ type deeplxResponse struct {
 
 // translateWithDeepLX 调用自托管 DeepLX 服务，端点通过 deeplx.endpoint 配置。
 func translateWithDeepLX(text, from, to string) (string, error) {
-	endpoint := utils.GetEnv("deeplx.endpoint")
+	endpoint := infra.GetEnv("deeplx.endpoint")
 	if endpoint == "" {
 		return "", ErrProviderNotConfigured
 	}
@@ -192,13 +192,13 @@ func translateWithDeepLX(text, from, to string) (string, error) {
 
 // translateWithLLM 通过 OpenAI 兼容 API（如 DeepSeek）进行 AI 翻译。
 func translateWithLLM(text, from, to string) (string, error) {
-	endpoint := utils.GetEnv("llm.endpoint")
-	apiKey := utils.GetEnv("llm.api_key")
+	endpoint := infra.GetEnv("llm.endpoint")
+	apiKey := infra.GetEnv("llm.api_key")
 	_, err := llm.NewClient(endpoint, apiKey)
 	if err != nil {
 		return "", ErrProviderNotConfigured
 	}
-	model := utils.GetEnvWithDefault("llm.model", "deepseek-chat")
+	model := infra.GetEnvWithDefault("llm.model", "deepseek-chat")
 	system := fmt.Sprintf(
 		"You are a professional translator. Translate the given text from %s to %s. "+
 			"Output only the translated text, with no explanations or surrounding quotes.",

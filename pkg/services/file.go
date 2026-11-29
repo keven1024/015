@@ -9,7 +9,7 @@ import (
 	"sort"
 	"time"
 
-	"pkg/utils"
+	"pkg/infra"
 
 	"github.com/hibiken/asynq"
 	"github.com/samber/lo"
@@ -31,7 +31,7 @@ func SetFileRemoveTask(fileId string, expire time.Duration) error {
 		return err
 	}
 
-	inspector := utils.GetQueueInspector()
+	inspector := infra.GetQueueInspector()
 	existing, err := inspector.GetTaskInfo("default", fileId)
 	if err != nil {
 		return err
@@ -83,7 +83,7 @@ func GetFileSliceList(fileId string, root *os.Root) ([]int, error) {
 }
 
 func getCreateTaskMetadata(fileId string) (*asynq.Client, []byte, error) {
-	client := utils.GetQueueClient()
+	client := infra.GetQueueClient()
 	payload, err := json.Marshal(map[string]any{
 		"file_id": fileId,
 	})
