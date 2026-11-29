@@ -69,6 +69,8 @@ docker compose up -d
 
 启动后访问 `http://localhost:8080`。上传文件保存在当前目录的 `uploads/`；示例 Compose 未为 Redis 配置持久化卷，正式使用时请根据需要配置持久化和备份。
 
+应用镜像默认信任 Cloudflare 的代理 IP 段。如需覆盖，可在 Compose 的 app `environment` 中设置 `TRUSTED_PROXY_IPS`，值为以空格分隔的 IP 地址或 CIDR 网段（参见 `docker-compose.yml` 中的示例）。请及时更新网段。`CLIENT_IP_HEADERS` 设置 Caddy 用于识别客户端 IP 的请求头，多个请求头以空格分隔，默认为 `CF-Connecting-IP`；请确保受信任代理安全地设置这些请求头。修改环境变量后需重新创建 app 容器。
+
 ## 🏗️ 技术架构
 
 ### 前端技术栈

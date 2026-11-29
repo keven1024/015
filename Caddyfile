@@ -1,6 +1,15 @@
+{
+	servers {
+		trusted_proxies static {$TRUSTED_PROXY_IPS}
+		client_ip_headers {$CLIENT_IP_HEADERS}
+	}
+}
+
 :80 {
 	handle_path /api/* {
-		reverse_proxy 127.0.0.1:5001
+		reverse_proxy 127.0.0.1:5001 {
+			header_up X-Forwarded-For {client_ip}
+		}
 	}
 
 	reverse_proxy 127.0.0.1:5000
