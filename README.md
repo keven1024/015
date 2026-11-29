@@ -55,20 +55,19 @@ English | [中文](README-zh.md)
 
 ## 🚀 Quick Start
 
-### Docker
+### Docker Compose
 
-1. Download files
-   - config.example.yaml
-   - docker-compose.yml
+Docker and Docker Compose are required. Download [docker-compose.yml](docker-compose.yml) and [config.example.yaml](config.example.yaml) from this repository into the same directory, then run:
 
-2. Rename config.example.yaml to config.yaml after configuration
-
-3. Start
 ```bash
+cp config.example.yaml config.yaml
+# Edit config.yaml, then start the services
 docker compose up -d
 ```
 
-4. Visit `http://localhost:8080`
+Replace `share.download_secret`, `share.password_salt`, and `share.session_salt` with distinct random secrets. Set `site.url` to the address used to access the site (`http://localhost:8080` for the local example). The example Compose uses `redis://redis:6379/0` for Redis and `/uploads` for the container upload path. Adjust the upload limit, feature flags, and SMTP settings as needed.
+
+Visit `http://localhost:8080`. Uploaded files are stored in `uploads/` in the current directory. The example Compose does not configure a persistent Redis volume; configure persistence and backups as appropriate for your deployment.
 
 ## 🏗️ Technical Architecture
 
@@ -86,7 +85,7 @@ docker compose up -d
 
 ### Backend Tech Stack
 
-- **Go 1.25.5** - High-performance server-side language
+- **Go 1.26.10** - High-performance server-side language
 - **Echo** - High-performance HTTP framework
 - **Redis** - Caching and session storage
 - **Asynq** - Asynchronous task queue
@@ -97,9 +96,8 @@ docker compose up -d
 
 - **Node.js** - Server-side runtime
 - **pnpm** - Fast package manager
-- **Husky** - Git hooks management
+- **Lefthook** - Git hooks management
 - **Prettier** - Code formatting
-- **Lint-staged** - Staged file checking
 
 ### Storage Architecture
 
@@ -134,6 +132,7 @@ docker compose up -d
 ├── pkg/                      # Shared Go Workspace modules
 │   ├── geoip/                # IP geolocation
 │   ├── i18n/                 # Backend localization
+│   ├── infra/                # Configuration, Redis, and queue infrastructure
 │   ├── mail/                 # Email templates and delivery
 │   ├── models/               # Redis data models
 │   ├── services/             # Shared services
@@ -144,39 +143,37 @@ docker compose up -d
 
 ## 🔧 Development Guide
 
-### Code Standards
+### Local Development
 
-- Use Prettier for code formatting
-- Use Husky + lint-staged for pre-commit checking
-- Follow TypeScript type safety standards
-
-### Commit Standards
+Install Node.js, pnpm (see the version in the root `package.json`), Go 1.26.10, and Redis. From the repository root, run:
 
 ```bash
-# Code formatting will run automatically before commit
-git add .
-git commit -m "feat: add new feature"
+cp config.example.yaml config.yaml
+# Edit config.yaml and start Redis
+pnpm install
+pnpm dev
 ```
 
-### Build and Deploy
+Edit `config.yaml`: set random secrets, point `redis.url` to your local Redis instance (for example `redis://localhost:6379/0`), and set `upload.path` to an absolute path to an existing writable local directory. The frontend defaults to `http://localhost:5000` and the API to `http://localhost:5001`; set `site.url` to the frontend address. The `pnpm install` prepare script installs Lefthook hooks and the Go Air reload tool; `pnpm dev` generates email templates and starts the frontend, API, and Worker. Image processing also requires tools including ImageMagick, pngquant, oxipng, jpegoptim, gifsicle, and svgo (see [worker/Dockerfile](worker/Dockerfile)).
+
+### Checks and Builds
 
 ```bash
-# Build frontend
-cd front && pnpm run build
-
-# Build backend (requires Go environment)
-cd backend && go build -o main .
-
-# Build Worker
-cd worker && go build -o worker .
+pnpm lint              # Frontend type checking and Go lint (requires golangci-lint)
+pnpm test              # Backend and Worker tests
+pnpm --dir front build
+(go build -o /tmp/015-backend ./backend)
+(pnpm gen:mail && go build -o /tmp/015-worker ./worker)
 ```
+
+Lefthook formats staged frontend and Go files on commit; Go formatting requires `golangci-lint`.
 
 ## 📝 Development Roadmap
 
 ### Completed Features ✅
 
 - Frontend hash calculation and instant transfer
-- Concurrent chunked upload (using Web Worker)
+- Concurrent chunked uploads and hash calculation using a Web Worker
 - File upload/text upload and sharing
 - Multiple file upload support
 - Upload statistics page
@@ -198,7 +195,7 @@ Welcome to submit Issues and Pull Requests to improve this project.
 
 ## 📄 License
 
-This project is licensed under AGPLV3.
+This project is licensed under the [GNU AGPL v3](LICENSE).
 
 ## 🔗 Related Links
 
