@@ -1,9 +1,10 @@
-go 1.26.0
+go 1.26.10
 
 use (
 	./backend
 	./pkg/geoip
 	./pkg/i18n
+	./pkg/infra
 	./pkg/mail
 	./pkg/models
 	./pkg/services
