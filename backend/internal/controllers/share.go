@@ -193,7 +193,9 @@ func CreateShareInfo(c *echo.Context) error {
 				return utils.HTTPErrorHandler(c, err)
 			}
 			err = infra.GetQueueInspector().DeleteTask("default", "file-remove:"+file.Id)
-			if err != nil && !errors.Is(err, asynq.ErrTaskNotFound) {
+			if err != nil && !lo.ContainsBy([]error{asynq.ErrTaskNotFound, asynq.ErrQueueNotFound}, func(target error) bool {
+				return errors.Is(err, target)
+			}) {
 				return utils.HTTPErrorHandler(c, err)
 			}
 		}
@@ -357,7 +359,9 @@ func DeleteShareInfo(c *echo.Context) error {
 
 		taskID := "share-remove:" + shareId
 		inspector := infra.GetQueueInspector()
-		if err := inspector.DeleteTask("default", taskID); err != nil && !errors.Is(err, asynq.ErrTaskNotFound) {
+		if err := inspector.DeleteTask("default", taskID); err != nil && !lo.ContainsBy([]error{asynq.ErrTaskNotFound, asynq.ErrQueueNotFound}, func(target error) bool {
+			return errors.Is(err, target)
+		}) {
 			return err
 		}
 

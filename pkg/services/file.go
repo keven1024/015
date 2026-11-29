@@ -41,7 +41,9 @@ func SetFileRemoveTask(fileId string, expire time.Duration) error {
 	}
 	switch existing.State {
 	case asynq.TaskStatePending, asynq.TaskStateScheduled, asynq.TaskStateRetry, asynq.TaskStateArchived:
-		if err := inspector.DeleteTask("default", fileId); err != nil && !errors.Is(err, asynq.ErrTaskNotFound) {
+		if err := inspector.DeleteTask("default", fileId); err != nil && !lo.ContainsBy([]error{asynq.ErrTaskNotFound, asynq.ErrQueueNotFound}, func(target error) bool {
+			return errors.Is(err, target)
+		}) {
 			return err
 		}
 	default:
