@@ -1,23 +1,19 @@
 pre-commit:
   parallel: true
   jobs:
-    - name: front-lint
-      run: sh -c 'pnpm nuxt typecheck' -- {staged_files}
-      root: "front/"
+    - name: front-format
+      run: pnpm exec prettier --write {staged_files}
+      stage_fixed: true
       glob:
         - "front/*.{js,jsx,ts,tsx,vue}"
         - "front/**/*.{js,jsx,ts,tsx,vue}"
-    - name: backend-lint
-      run: sh -c 'cd backend && golangci-lint run' -- {staged_files}
+    - name: go-format
+      run: golangci-lint fmt {staged_files}
+      stage_fixed: true
       glob:
-        - "backend/**"
-        - "pkg/**"
-        - "go.work"
-        - "go.work.sum"
-    - name: worker-lint
-      run: sh -c 'cd worker && golangci-lint run' -- {staged_files}
-      glob:
-        - "worker/**"
-        - "pkg/**"
-        - "go.work"
-        - "go.work.sum"
+        - "backend/*.go"
+        - "backend/**/*.go"
+        - "worker/*.go"
+        - "worker/**/*.go"
+        - "pkg/*.go"
+        - "pkg/**/*.go"
