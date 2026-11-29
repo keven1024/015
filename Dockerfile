@@ -9,7 +9,7 @@ RUN apk add --no-cache gcompat
 ENV CI=true
 ENV NODE_OPTIONS="--max-old-space-size=4096"
 COPY . .
-RUN pnpm i && pnpm --filter=015-front build
+RUN pnpm i && RAYON_NUM_THREADS=1 pnpm --filter=015-front build
 
 FROM golang:1.27.2 AS backend-builder
 WORKDIR /app
