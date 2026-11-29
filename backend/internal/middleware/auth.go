@@ -18,6 +18,9 @@ const (
 func AuthMiddleware() echo.MiddlewareFunc {
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c *echo.Context) error {
+			if c.Path() == "/healthz" {
+				return next(c)
+			}
 			sess, err := utils.GetSession(c, "session")
 			if err != nil {
 				return err

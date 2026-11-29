@@ -2,6 +2,7 @@ package internal
 
 import (
 	"backend/internal/controllers"
+	"net/http"
 
 	"github.com/labstack/echo/v5"
 )
@@ -13,6 +14,9 @@ type Route struct {
 }
 
 var Routes = []Route{
+	{Method: []string{"GET"}, Path: "/healthz", Handler: func(c *echo.Context) error {
+		return c.String(http.StatusOK, "ok")
+	}},
 	{Method: []string{"POST"}, Path: "/file/create", Handler: controllers.CreateUploadTask},
 	{Method: []string{"POST"}, Path: "/file/slice", Handler: controllers.UploadFileSlice},
 	{Method: []string{"POST"}, Path: "/file/finish", Handler: controllers.FinishUploadTask},
