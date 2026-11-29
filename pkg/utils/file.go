@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"path/filepath"
 	"regexp"
 
 	"github.com/dustin/go-humanize"
@@ -42,29 +41,6 @@ func GetFileSHA1(file io.Reader) (string, error) {
 		hash.Write(buf[:n])
 	}
 	return fmt.Sprintf("%x", hash.Sum(nil)), nil
-}
-
-func GetUploadDirPath() (string, error) {
-	uploadPath := GetConfig().Upload.Path
-	if uploadPath == "" {
-		basepath, err := os.Getwd()
-		if err != nil {
-			return "", err
-		}
-		uploadPath = filepath.Join(basepath, "uploads")
-	}
-	if err := os.MkdirAll(uploadPath, 0755); err != nil {
-		return "", err
-	}
-	return uploadPath, nil
-}
-
-func GetUploadDir() (*os.Root, error) {
-	path, err := GetUploadDirPath()
-	if err != nil {
-		return nil, err
-	}
-	return os.OpenRoot(path)
 }
 
 func GetFileSize(size string) (uint64, error) {

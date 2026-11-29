@@ -1,4 +1,4 @@
-package utils
+package infra
 
 import (
 	"pkg/models"
@@ -33,6 +33,7 @@ func TestSetConfigMergesDefaultsAndReplacesPreviousValues(t *testing.T) {
 func TestLoadConfigDefaultsAndOverrides(t *testing.T) {
 	t.Setenv("SHARE_DOWNLOAD_SECRET", "testsecret")
 	t.Setenv("SHARE_PASSWORD_SALT", "testsalt")
+	t.Setenv("SHARE_SESSION_SALT", "testsession")
 	t.Setenv("UPLOAD_PATH", "/tmp/uploads/")
 	t.Setenv("UPLOAD_MAXIMUM", "100GiB")
 	t.Setenv("REDIS_URL", "redis://localhost:6379/0")
