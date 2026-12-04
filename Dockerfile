@@ -46,5 +46,7 @@ ENV VERSION=${VERSION}
 ENV BUILD_TIME=${BUILD_TIME}
 
 EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD curl --fail --silent http://127.0.0.1/healthz || exit 1
 
 CMD ["/bin/sh", "/app/015.sh"]
