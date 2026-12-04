@@ -3,7 +3,7 @@ package utils
 import (
 	"errors"
 	"fmt"
-	"pkg/utils"
+	"pkg/infra"
 
 	"golang.org/x/crypto/argon2"
 )
@@ -13,7 +13,7 @@ var (
 )
 
 func GeneratePasswordHash(password string) (string, error) {
-	salt := utils.GetConfig().Share.PasswordSalt
+	salt := infra.GetConfig().Share.PasswordSalt
 	if salt == "" {
 		return "", ErrPasswordSaltNotSet
 	}

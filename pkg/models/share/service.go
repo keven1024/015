@@ -3,14 +3,14 @@ package share
 import (
 	"context"
 	"fmt"
-	"pkg/utils"
+	"pkg/infra"
 	"time"
 
 	"github.com/redis/rueidis"
 )
 
 func GetRedisShareInfo(shareId string) (*RedisShareInfo, error) {
-	rdb := utils.GetRedisClient()
+	rdb := infra.GetRedisClient()
 	ctx := context.Background()
 	key := fmt.Sprintf("%s:%s", modelName, shareId)
 	shareInfoData, err := rdb.Do(ctx, rdb.B().Get().Key(key).Build()).ToString()
@@ -28,7 +28,7 @@ func GetRedisShareInfo(shareId string) (*RedisShareInfo, error) {
 }
 
 func SetRedisShareInfo(shareId string, handler func(shareInfo *RedisShareInfo) *RedisShareInfo) (*RedisShareInfo, error) {
-	rdb := utils.GetRedisClient()
+	rdb := infra.GetRedisClient()
 	ctx := context.Background()
 	oldShareInfo, err := GetRedisShareInfo(shareId)
 	if err != nil {
@@ -52,7 +52,7 @@ func SetRedisShareInfo(shareId string, handler func(shareInfo *RedisShareInfo) *
 			Value(jsonData).
 			// 分享过期后仍保留下载窗口期，供已签发的 token 下载。
 			Ex(time.Until(time.Unix(shareInfo.ExpireAt, 0).Add(
-				time.Duration(utils.GetConfig().Share.DownloadWindow)*time.Hour,
+				time.Duration(infra.GetConfig().Share.DownloadWindow)*time.Hour,
 			))).
 			Build(),
 	).Error(); err != nil {
@@ -62,7 +62,7 @@ func SetRedisShareInfo(shareId string, handler func(shareInfo *RedisShareInfo) *
 }
 
 func DeleteRedisShareInfo(shareId string) error {
-	rdb := utils.GetRedisClient()
+	rdb := infra.GetRedisClient()
 	ctx := context.Background()
 	return rdb.Do(ctx, rdb.B().Del().Key(fmt.Sprintf("%s:%s", modelName, shareId)).Build()).Error()
 }

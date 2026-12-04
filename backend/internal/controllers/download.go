@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"pkg/infra"
 	filemodel "pkg/models/file"
 	sharemodel "pkg/models/share"
 	statmodel "pkg/models/stat"
@@ -57,7 +58,7 @@ func DownloadShare(c *echo.Context) error {
 		if len(shareInfo.Files) == 0 {
 			return utils.HTTPErrorHandler(c, ErrInvalidShareFileData)
 		}
-		root, err := u.GetUploadDir()
+		root, err := infra.GetUploadDir()
 		if err != nil {
 			return err
 		}
@@ -128,7 +129,7 @@ func VaildateShare(c *echo.Context) error {
 			return utils.HTTPErrorHandler(c, ErrInvalidSharePassword)
 		}
 	}
-	return u.WithLocker(context.Background(), "015:shareInfoMap:"+r.ShareId, 0, func(ctx context.Context) error {
+	return infra.WithLocker(context.Background(), "015:shareInfoMap:"+r.ShareId, 0, func(ctx context.Context) error {
 		shareInfo, err := sharemodel.GetRedisShareInfo(r.ShareId)
 		if err != nil {
 			return utils.HTTPErrorHandler(c, err)
@@ -159,12 +160,12 @@ func VaildateShare(c *echo.Context) error {
 		token := jwt.NewWithClaims(jwt.SigningMethodHS256, services.DownloadShareClaims{
 			ShareId: r.ShareId,
 			RegisteredClaims: jwt.RegisteredClaims{
-				ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Duration(u.GetConfig().Share.DownloadWindow) * time.Hour)),
+				ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Duration(infra.GetConfig().Share.DownloadWindow) * time.Hour)),
 			},
 		})
 
 		// Sign and get the complete encoded token as a string using the secret
-		downloadToken, err := token.SignedString([]byte(u.GetConfig().Share.DownloadSecret))
+		downloadToken, err := token.SignedString([]byte(infra.GetConfig().Share.DownloadSecret))
 		if err != nil {
 			return utils.HTTPErrorHandler(c, err)
 		}
@@ -196,7 +197,7 @@ func VaildateShare(c *echo.Context) error {
 				"ip":       c.RealIP(),
 			})
 			if err == nil {
-				_, _ = u.GetQueueClient().Enqueue(asynq.NewTask("share:notify", payload))
+				_, _ = infra.GetQueueClient().Enqueue(asynq.NewTask("share-notify", payload), asynq.MaxRetry(0))
 			}
 		}
 

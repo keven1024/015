@@ -1,7 +1,27 @@
+{
+	servers {
+		trusted_proxies static {$TRUSTED_PROXY_IPS}
+		client_ip_headers {$CLIENT_IP_HEADERS}
+	}
+}
+
 :80 {
-	handle_path /api/* {
-		reverse_proxy 127.0.0.1:5001
+	handle /healthz {
+		reverse_proxy 127.0.0.1:5001 {
+			@healthy status 200
+			handle_response @healthy {
+				reverse_proxy 127.0.0.1:5000
+			}
+		}
 	}
 
-	reverse_proxy 127.0.0.1:5000
+	handle_path /api/* {
+		reverse_proxy 127.0.0.1:5001 {
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:5000
+	}
 }

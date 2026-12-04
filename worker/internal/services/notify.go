@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/url"
 	"pkg/i18n"
+	"pkg/infra"
 	pkgmail "pkg/mail"
 	sharemodel "pkg/models/share"
 	u "pkg/utils"
@@ -59,7 +60,7 @@ type EmailTemplateData struct {
 }
 
 func SendEmail(to string, emailTemplateData EmailTemplateData, options ...mail.Option) error {
-	cfg := u.GetConfig()
+	cfg := infra.GetConfig()
 	if cfg.SMTP == nil || cfg.SMTP.Host == "" {
 		zap.L().Warn("smtp host is empty, skip share notify email", zap.String("to", to))
 		return nil

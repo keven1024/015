@@ -6,7 +6,7 @@ import (
 	"os/signal"
 	"pkg/geoip"
 	"pkg/i18n"
-	"pkg/utils"
+	"pkg/infra"
 	"syscall"
 	"time"
 	"worker/internal"
@@ -23,26 +23,26 @@ func main() {
 func run() int {
 	// 日志
 	var logger *zap.Logger
-	if utils.GetEnvWithDefault("NODE_ENV", "production") == "production" {
+	if infra.GetEnvWithDefault("NODE_ENV", "production") == "production" {
 		logger, _ = zap.NewProduction()
 	} else {
 		logger, _ = zap.NewDevelopment()
 	}
 	defer logger.Sync() //nolint:errcheck
 	zap.ReplaceGlobals(logger)
-	utils.LoadConfig()
+	infra.LoadConfig()
 	// redis
-	if err := utils.InitRedis(); err != nil {
+	if err := infra.InitRedis(); err != nil {
 		logger.Error("redis init failed", zap.Error(err))
 		return 1
 	}
-	defer utils.GetRedisClient().Close()
-	if err := utils.InitAsynq(); err != nil {
+	defer infra.GetRedisClient().Close()
+	if err := infra.InitAsynq(); err != nil {
 		logger.Error("asynq init failed", zap.Error(err))
 		return 1
 	}
-	defer utils.GetQueueClient().Close()    //nolint:errcheck
-	defer utils.GetQueueInspector().Close() //nolint:errcheck
+	defer infra.GetQueueClient().Close()    //nolint:errcheck
+	defer infra.GetQueueInspector().Close() //nolint:errcheck
 
 	if err := i18n.Init(); err != nil {
 		logger.Error("failed to init i18n", zap.Error(err))
@@ -56,12 +56,12 @@ func run() int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	redisConn := utils.RedisURI2AsynqOpt(utils.GetConfig().Redis.URL)
+	redisConn := infra.RedisURI2AsynqOpt(infra.GetConfig().Redis.URL)
 
 	srv := asynq.NewServer(
 		redisConn,
 		asynq.Config{
-			Concurrency:     cast.ToInt(utils.GetEnvWithDefault("worker.concurrency", "4")),
+			Concurrency:     cast.ToInt(infra.GetEnvWithDefault("worker.concurrency", "4")),
 			ShutdownTimeout: 30 * time.Second,
 		},
 	)
@@ -81,7 +81,7 @@ func run() int {
 
 	scheduler := asynq.NewScheduler(redisConn, nil)
 	for _, schedule := range internal.Schedules {
-		if _, err := scheduler.Register(schedule.Cron, schedule.Handle); err != nil {
+		if _, err := scheduler.Register(schedule.Cron, schedule.Handle, asynq.MaxRetry(0)); err != nil {
 			logger.Error("could not register scheduler", zap.Error(err))
 			return 1
 		}

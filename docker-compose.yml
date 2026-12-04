@@ -2,6 +2,10 @@ services:
     app:
         image: fudaoyuanicu/015-app:latest
         container_name: 015-app
+        # Override the image's Cloudflare IP defaults when needed:
+        # environment:
+        #     TRUSTED_PROXY_IPS: '192.0.2.0/24 2001:db8::/32'
+        #     CLIENT_IP_HEADERS: 'X-Real-IP'
         volumes:
             - ./uploads:/uploads
             - ./config.yaml:/app/config.yaml

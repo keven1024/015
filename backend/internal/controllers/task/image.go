@@ -3,51 +3,29 @@ package task
 import (
 	"encoding/json"
 
+	u "pkg/utils"
+
 	"github.com/labstack/echo/v5"
 )
 
-type BaseImageRequest struct {
-	FileId string `json:"file_id"`
+type ImageProcessRequest struct {
+	FileIds []string       `json:"file_ids"`
+	Config  map[string]any `json:"config"`
 }
 
-func HandleImageCompress(c *echo.Context) ([]byte, error) {
-	r := new(BaseImageRequest)
+func HandleImageProcess(c *echo.Context) ([]byte, error) {
+	r := new(ImageProcessRequest)
 	if err := c.Bind(r); err != nil {
 		return nil, err
 	}
-	if r.FileId == "" {
+	if len(r.FileIds) == 0 {
 		return nil, ErrInvalidRequest
 	}
-	json, err := json.Marshal(map[string]any{
-		"file_id": r.FileId,
-	})
-	if err != nil {
-		return nil, err
+	for _, fileId := range r.FileIds {
+		if !u.VaildFileId(fileId) {
+			return nil, ErrInvalidRequest
+		}
 	}
 
-	return json, nil
-}
-
-type ImageConvertRequest struct {
-	BaseImageRequest
-	TargetExt string `json:"target_ext"`
-}
-
-func HandleImageConvert(c *echo.Context) ([]byte, error) {
-	r := new(ImageConvertRequest)
-	if err := c.Bind(r); err != nil {
-		return nil, err
-	}
-	if r.FileId == "" || r.TargetExt == "" {
-		return nil, ErrInvalidRequest
-	}
-	json, err := json.Marshal(map[string]any{
-		"file_id":    r.FileId,
-		"target_ext": r.TargetExt,
-	})
-	if err != nil {
-		return nil, err
-	}
-
-	return json, nil
+	return json.Marshal(r)
 }

@@ -1,7 +1,7 @@
 package services
 
 import (
-	u "pkg/utils"
+	"pkg/infra"
 
 	"github.com/golang-jwt/jwt/v5"
 )
@@ -14,7 +14,7 @@ type DownloadShareClaims struct {
 func ParseDownloadToken(token string) (DownloadShareClaims, error) {
 	claims := DownloadShareClaims{}
 	t, err := jwt.ParseWithClaims(token, &claims, func(token *jwt.Token) (interface{}, error) {
-		return []byte(u.GetConfig().Share.DownloadSecret), nil
+		return []byte(infra.GetConfig().Share.DownloadSecret), nil
 	})
 	if err != nil {
 		return DownloadShareClaims{}, err

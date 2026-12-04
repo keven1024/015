@@ -24,6 +24,7 @@ RUN go env -w GO111MODULE=on && go env -w GOPROXY=https://goproxy.cn,direct && \
 RUN CGO_ENABLED=0 GOOS=linux go build -o worker-bin ./worker
 
 FROM alpine:3
-RUN apk add --no-cache pngquant jpegoptim imagemagick
+RUN apk add --no-cache pngquant oxipng jpegoptim gifsicle imagemagick imagemagick-jpeg imagemagick-webp imagemagick-heic imagemagick-jxl nodejs npm \
+    && npm install --global svgo
 COPY --from=builder /app/worker-bin /bin/worker
 ENTRYPOINT ["/bin/worker"]

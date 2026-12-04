@@ -7,9 +7,8 @@ import MarkdownRender from '@/components/MarkdownRender.vue'
 import { Button } from '@/components/ui/button'
 import { useClipboard } from '@vueuse/core'
 import { toast } from 'vue-sonner'
-import type { handleTextComponentProps } from './types'
 
-const props = defineProps<handleTextComponentProps>()
+const props = defineProps<{ data: any }>()
 console.log(props?.data)
 
 const { t } = useI18n()

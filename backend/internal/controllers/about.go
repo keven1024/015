@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"backend/internal/utils"
+	"pkg/infra"
 	filemodel "pkg/models/file"
 	u "pkg/utils"
 
@@ -10,7 +11,7 @@ import (
 )
 
 func GetAbout(c *echo.Context) error {
-	cfg := u.GetConfig()
+	cfg := infra.GetConfig()
 	maxStorageSize, err := u.GetFileSize(cfg.Upload.Maximum)
 	if err != nil {
 		return utils.HTTPErrorHandler(c, err)

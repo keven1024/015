@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"backend/internal/utils"
-	u "pkg/utils"
+	"pkg/infra"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -36,7 +36,7 @@ func TestGeneratePasswordHash(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			u.SetConfig(models.Config{Share: models.ShareConfig{PasswordSalt: tt.salt}})
+			infra.SetConfig(models.Config{Share: models.ShareConfig{PasswordSalt: tt.salt}})
 
 			hash, err := utils.GeneratePasswordHash(tt.password)
 

@@ -4,10 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"pkg/infra"
 	filemodel "pkg/models/file"
 	relationmodel "pkg/models/file_share_relational"
 	pkgservices "pkg/services"
-	u "pkg/utils"
 	"strings"
 	"time"
 
@@ -34,7 +34,7 @@ func RemoveFile(ctx context.Context, task *asynq.Task) error {
 		}
 	}
 
-	root, err := u.GetUploadDir()
+	root, err := infra.GetUploadDir()
 	if err != nil {
 		return err
 	}
@@ -53,7 +53,7 @@ func RemoveFile(ctx context.Context, task *asynq.Task) error {
 }
 
 func FileJanitor(_ context.Context, _ *asynq.Task) error {
-	root, err := u.GetUploadDir()
+	root, err := infra.GetUploadDir()
 	if err != nil {
 		return err
 	}

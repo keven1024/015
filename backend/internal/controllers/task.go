@@ -3,17 +3,16 @@ package controllers
 import (
 	"backend/internal/controllers/task"
 	"backend/internal/utils"
+	"pkg/infra"
 	taskmodel "pkg/models/task"
-	u "pkg/utils"
 
 	"github.com/hibiken/asynq"
 	"github.com/labstack/echo/v5"
 )
 
 var handleTaskMap = map[string]func(c *echo.Context) ([]byte, error){
-	"image:compress": task.HandleImageCompress,
-	"image:convert":  task.HandleImageConvert,
-	"text:translate": task.HandleTextTranslate,
+	"text-translate":     task.HandleTextTranslate,
+	"file-image-convert": task.HandleImageProcess,
 }
 
 func CreateTask(c *echo.Context) error {
@@ -30,8 +29,8 @@ func CreateTask(c *echo.Context) error {
 		return utils.HTTPErrorHandler(c, err)
 	}
 
-	client := u.GetQueueClient()
-	info, err := client.Enqueue(asynq.NewTask(taskType, json), asynq.MaxRetry(3))
+	client := infra.GetQueueClient()
+	info, err := client.Enqueue(asynq.NewTask(taskType, json), asynq.MaxRetry(0))
 	if err != nil {
 		return utils.HTTPErrorHandler(c, err)
 	}
@@ -51,31 +50,33 @@ func GetTask(c *echo.Context) error {
 	if err != nil {
 		return utils.HTTPErrorHandler(c, err)
 	}
-	if taskInfo == nil {
-		client := u.GetQueueInspector()
-
-		queneTaskInfo, err := client.GetTaskInfo("default", taskId)
-		if err != nil {
-			return utils.HTTPErrorHandler(c, ErrTaskExpired)
-		}
-		stateMap := map[asynq.TaskState]string{
-			asynq.TaskStateActive:    "processing",
-			asynq.TaskStatePending:   "pending",
-			asynq.TaskStateScheduled: "scheduled",
-			asynq.TaskStateRetry:     "retry",
-			asynq.TaskStateArchived:  "archived",
-			asynq.TaskStateCompleted: "completed",
-		}
-		if queneTaskInfo != nil {
-			return utils.HTTPSuccessHandler(c, map[string]any{
-				"status": stateMap[queneTaskInfo.State],
-				"err": map[string]any{
-					"message":   queneTaskInfo.LastErr,
-					"retry":     queneTaskInfo.Retried,
-					"max_retry": queneTaskInfo.MaxRetry,
-				},
-			})
-		}
+	if taskInfo != nil {
+		return utils.HTTPSuccessHandler(c, *taskInfo)
 	}
-	return utils.HTTPSuccessHandler(c, *taskInfo)
+
+	client := infra.GetQueueInspector()
+	queneTaskInfo, err := client.GetTaskInfo("default", taskId)
+	if err != nil {
+		return utils.HTTPErrorHandler(c, ErrTaskExpired)
+	}
+	if queneTaskInfo == nil {
+		return utils.HTTPErrorHandler(c, ErrTaskExpired)
+	}
+	stateMap := map[asynq.TaskState]string{
+		asynq.TaskStateActive:    "processing",
+		asynq.TaskStatePending:   "pending",
+		asynq.TaskStateScheduled: "scheduled",
+		asynq.TaskStateRetry:     "retry",
+		asynq.TaskStateArchived:  "archived",
+		asynq.TaskStateCompleted: "completed",
+	}
+	return utils.HTTPSuccessHandler(c, map[string]any{
+		"type":   queneTaskInfo.Type,
+		"status": stateMap[queneTaskInfo.State],
+		"err": map[string]any{
+			"message":   queneTaskInfo.LastErr,
+			"retry":     queneTaskInfo.Retried,
+			"max_retry": queneTaskInfo.MaxRetry,
+		},
+	})
 }

@@ -16,6 +16,7 @@ type RateSkiper struct {
 
 // 并发上传和下载接口绕过速率限制
 var RateSkipList = []RateSkiper{
+	{Path: "/healthz", Method: "GET"},
 	{Path: "/file/slice", Method: "POST"},
 	{Path: "/download", Method: "GET"},
 }

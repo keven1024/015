@@ -8,9 +8,9 @@ import (
 	"testing"
 
 	"pkg/i18n"
+	"pkg/infra"
 	"pkg/models"
 	sharemodel "pkg/models/share"
-	"pkg/utils"
 	"worker/internal/services"
 
 	smtpmock "github.com/mocktools/go-smtp-mock/v2"
@@ -20,7 +20,7 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	utils.SetConfig(models.Config{})
+	infra.SetConfig(models.Config{})
 	if err := i18n.Init(); err != nil {
 		panic(err)
 	}
@@ -134,7 +134,7 @@ func TestSendWebhook_InvalidURLReturnsError(t *testing.T) {
 // ============= SendEmail =============
 
 func TestSendEmail_HappyPath(t *testing.T) {
-	t.Cleanup(func() { utils.SetConfig(models.Config{}) })
+	t.Cleanup(func() { infra.SetConfig(models.Config{}) })
 	server := smtpmock.New(smtpmock.ConfigurationAttr{
 		LogToStdout:       true,
 		LogServerActivity: true,
@@ -142,7 +142,7 @@ func TestSendEmail_HappyPath(t *testing.T) {
 	require.NoError(t, server.Start())
 	t.Cleanup(func() { _ = server.Stop() })
 
-	utils.SetConfig(models.Config{SMTP: &models.SMTPConfig{
+	infra.SetConfig(models.Config{SMTP: &models.SMTPConfig{
 		Host:     "127.0.0.1",
 		Port:     uint(server.PortNumber()),
 		Username: "sender@example.com",

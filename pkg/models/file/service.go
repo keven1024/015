@@ -2,14 +2,14 @@ package file
 
 import (
 	"context"
-	"pkg/utils"
+	"pkg/infra"
 	"time"
 
 	"github.com/redis/rueidis"
 )
 
 func GetRedisFileInfo(fileId string) (*RedisFileInfo, error) {
-	rdb := utils.GetRedisClient()
+	rdb := infra.GetRedisClient()
 	ctx := context.Background()
 	fileInfoData, err := rdb.Do(ctx, rdb.B().Hget().Key(modelName).Field(fileId).Build()).ToString()
 	if rueidis.IsRedisNil(err) {
@@ -23,8 +23,8 @@ func GetRedisFileInfo(fileId string) (*RedisFileInfo, error) {
 
 func SetRedisFileInfo(fileId string, handler func(fileInfo *RedisFileInfo) *RedisFileInfo) (*RedisFileInfo, error) {
 	var fileInfo *RedisFileInfo
-	err := utils.WithLocker(context.Background(), redisLockKey(fileId), 0, func(ctx context.Context) error {
-		rdb := utils.GetRedisClient()
+	err := infra.WithLocker(context.Background(), redisLockKey(fileId), 0, func(ctx context.Context) error {
+		rdb := infra.GetRedisClient()
 		oldFileInfo, err := GetRedisFileInfo(fileId)
 		if err != nil {
 			return err
@@ -32,7 +32,7 @@ func SetRedisFileInfo(fileId string, handler func(fileInfo *RedisFileInfo) *Redi
 		if oldFileInfo == nil {
 			oldFileInfo = &RedisFileInfo{
 				CreatedAt: time.Now().Unix(),
-				Expire:    int64(utils.GetConfig().Upload.RemoveExpire) * 3600,
+				Expire:    int64(infra.GetConfig().Upload.RemoveExpire) * 3600,
 			}
 		}
 		fileInfo = handler(oldFileInfo)
@@ -50,14 +50,14 @@ func SetRedisFileInfo(fileId string, handler func(fileInfo *RedisFileInfo) *Redi
 }
 
 func DelRedisFileInfo(fileId string) error {
-	return utils.WithLocker(context.Background(), redisLockKey(fileId), 0, func(ctx context.Context) error {
-		rdb := utils.GetRedisClient()
+	return infra.WithLocker(context.Background(), redisLockKey(fileId), 0, func(ctx context.Context) error {
+		rdb := infra.GetRedisClient()
 		return rdb.Do(ctx, rdb.B().Hdel().Key(modelName).Field(fileId).Build()).Error()
 	})
 }
 
 func GetRedisFileInfoAll() (map[string]string, error) {
-	rdb := utils.GetRedisClient()
+	rdb := infra.GetRedisClient()
 	ctx := context.Background()
 	return rdb.Do(ctx, rdb.B().Hgetall().Key(modelName).Build()).AsStrMap()
 }

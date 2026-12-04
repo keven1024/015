@@ -2,7 +2,6 @@ package services
 
 import (
 	"os"
-	"path/filepath"
 	filemodel "pkg/models/file"
 	"pkg/services"
 	u "pkg/utils"
@@ -15,11 +14,11 @@ type GenStandardFileReturn struct {
 }
 
 // 生成标准格式的file
-func GenStandardFile(filePath string, mimeType string) (GenStandardFileReturn, error) {
-	if _, err := os.Stat(filePath); os.IsNotExist(err) {
+func GenStandardFile(root *os.Root, filePath string, mimeType string) (GenStandardFileReturn, error) {
+	if _, err := root.Stat(filePath); os.IsNotExist(err) {
 		return GenStandardFileReturn{}, ErrFileNotFound
 	}
-	file, err := os.Open(filePath)
+	file, err := root.Open(filePath)
 	if err != nil {
 		return GenStandardFileReturn{}, err
 	}
@@ -41,12 +40,7 @@ func GenStandardFile(filePath string, mimeType string) (GenStandardFileReturn, e
 		return GenStandardFileReturn{}, err
 	}
 
-	uploadPath, err := u.GetUploadDirPath()
-	if err != nil {
-		return GenStandardFileReturn{}, err
-	}
-	newPath := filepath.Join(uploadPath, fileId)
-	if err := os.Rename(filePath, newPath); err != nil {
+	if err := root.Rename(filePath, fileId); err != nil {
 		return GenStandardFileReturn{}, err
 	}
 	redisFileInfo, err := filemodel.SetRedisFileInfo(fileId, func(fileInfo *filemodel.RedisFileInfo) *filemodel.RedisFileInfo {

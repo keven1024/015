@@ -76,8 +76,7 @@
                 "addMore": "Mehr hinzufügen",
                 "handleType": {
                     "file-share": "Dateifreigabe",
-                    "file-image-compress": "Bildkomprimierung",
-                    "file-image-convert": "Formatkonvertierung"
+                    "file-image-convert": "Bildverarbeitung"
                 }
             },
             "text": {
@@ -119,6 +118,40 @@
             "imageConvert": {
                 "title": "Bildkonvertierung",
                 "targetFormat": "Zielformat"
+            },
+            "imageProcess": {
+                "none": "Keine Änderung",
+                "title": "Bildverarbeitung",
+                "targetFormat": "Zielformat",
+                "quality": "Qualität",
+                "resizeMode": "Skalierungsmodus",
+                "resizeBy": "Skalieren nach",
+                "resizeValue": "Zielwert",
+                "resizeByOptions": {
+                    "width": "Breite",
+                    "height": "Höhe"
+                },
+                "percent": "Skalierung in Prozent",
+                "angle": "Drehwinkel",
+                "direction": "Richtung",
+                "compression": {
+                    "lossy": "Verlustbehaftete Komprimierung",
+                    "lossless": "Verlustfreie Komprimierung"
+                },
+                "operations": {
+                    "convert": "Format konvertieren",
+                    "resize": "Größe ändern",
+                    "grayscale": "Graustufen",
+                    "append": "Bilder zusammenfügen",
+                    "removeMetadata": "Metadaten entfernen",
+                    "compress": "Bildkomprimierung"
+                },
+                "resizeModes": {
+                    "fixed": "Fester Wert",
+                    "percent": "Nach Prozent skalieren"
+                },
+                "angles": { "90": "90°", "180": "180°", "270": "270°" },
+                "directions": { "horizontal": "Horizontal", "vertical": "Vertical" }
             },
             "text": {
                 "title": "Freigabeoptionen",
@@ -227,6 +260,9 @@
                 "retry": "Wiederholen {0}/{1}",
                 "failed": "Fehlgeschlagen"
             },
+            "imageProcess": {
+                "title": "Bildbearbeitung"
+            },
             "text": {
                 "title": "Freigabe erfolgreich",
                 "info": "Informationen",
@@ -258,6 +294,12 @@
             "qrCode": {
                 "title": "QR-Code zum Teilen"
             }
+        },
+        "task": {
+            "notFound": "Aufgabe nicht gefunden oder abgelaufen",
+            "somethingWentWrong": "Etwas ist schiefgelaufen",
+            "goBack": "Zurück",
+            "refresh": "Aktualisieren"
         },
         "shareManage": {
             "title": "Freigabe verwalten",

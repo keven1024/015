@@ -1,7 +1,8 @@
-package utils
+package infra
 
 import (
 	"pkg/models"
+	"pkg/utils"
 
 	"dario.cat/mergo"
 	"github.com/go-playground/validator/v10"
@@ -42,7 +43,7 @@ func loadConfig(v *viper.Viper) *models.Config {
 	}
 	validate := validator.New(validator.WithRequiredStructEnabled())
 	validate.RegisterValidation("storage_size", func(fl validator.FieldLevel) bool {
-		size, err := GetFileSize(fl.Field().String())
+		size, err := utils.GetFileSize(fl.Field().String())
 		return err == nil && size > 0
 	})
 	validate.RegisterValidation("required_en_key_content", func(fl validator.FieldLevel) bool {

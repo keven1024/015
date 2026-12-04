@@ -1,0 +1,19 @@
+pre-commit:
+  parallel: true
+  jobs:
+    - name: front-format
+      run: pnpm exec prettier --write {staged_files}
+      stage_fixed: true
+      glob:
+        - "front/*.{js,jsx,ts,tsx,vue}"
+        - "front/**/*.{js,jsx,ts,tsx,vue}"
+    - name: go-format
+      run: golangci-lint fmt {staged_files}
+      stage_fixed: true
+      glob:
+        - "backend/*.go"
+        - "backend/**/*.go"
+        - "worker/*.go"
+        - "worker/**/*.go"
+        - "pkg/*.go"
+        - "pkg/**/*.go"

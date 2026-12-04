@@ -1,6 +1,10 @@
 package tasks
 
-import "errors"
+import (
+	"errors"
+
+	"worker/internal/services"
+)
 
 var (
 	ErrNotFoundFile = errors.New("NotFoundFile")
@@ -24,14 +28,12 @@ type ShareNotifyTaskPayload struct {
 	IP      string `json:"ip"`
 }
 
-type CompressImageTaskPayload struct {
-	BaseFileTaskPayload
+type ImageProcessTaskPayload struct {
+	FileIds []string               `json:"file_ids"` // 待处理的文件 ID 列表。
+	Config  ImageProcessTaskConfig `json:"config"`   // 图片处理配置。
 }
 
-type ConvertImageTaskPayload struct {
-	BaseFileTaskPayload
-	TargetExt string `json:"target_ext"`
-}
+type ImageProcessTaskConfig = services.ImageProcessTaskConfig
 
 type TranslateTextTaskPayload struct {
 	Text     string `json:"text"`

@@ -4,9 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"math"
+	"pkg/infra"
 	filemodel "pkg/models/file"
 	pkgservices "pkg/services"
-	u "pkg/utils"
 	"time"
 
 	"github.com/hibiken/asynq"
@@ -16,7 +16,7 @@ const uploadRemoveRetryDelay = 30 * time.Minute
 
 // RemoveUpload 删除废弃的临时上传切片。
 // 当切片进度领先于其时间进度的一半时，它会保持初始化上传，
-// 30 分钟后再次检查。否则它将实际的清理工作委托给file:remove
+// 30 分钟后再次检查。否则它将实际的清理工作委托给 file-remove
 func RemoveUpload(_ context.Context, task *asynq.Task) error {
 	var payload RemoveUploadTaskPayload
 	if err := json.Unmarshal(task.Payload(), &payload); err != nil {
@@ -34,7 +34,7 @@ func RemoveUpload(_ context.Context, task *asynq.Task) error {
 		return pkgservices.SetFileRemoveTask(payload.FileId, 0)
 	}
 
-	root, err := u.GetUploadDir()
+	root, err := infra.GetUploadDir()
 	if err != nil {
 		return err
 	}

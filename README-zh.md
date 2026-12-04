@@ -55,21 +55,21 @@
 
 ## 🚀 快速开始
 
-### Docker
+### Docker Compose
 
-1. 下载文件
-    - config.example.yaml
-    - docker-compose.yml
-
-2. 把 config.example.yaml 配置完成后改为 config.yaml
-
-3. 启动
+需要 Docker 和 Docker Compose。下载本仓库的 [docker-compose.yml](docker-compose.yml) 和 [config.example.yaml](config.example.yaml)，放在同一目录，然后：
 
 ```bash
+cp config.example.yaml config.yaml
+# 编辑 config.yaml，然后启动
 docker compose up -d
 ```
 
-4. 访问 `http://localhost:8080`
+将 `share.download_secret`、`share.password_salt` 和 `share.session_salt` 替换为不同的随机密钥，并将 `site.url` 设置为实际访问地址（本机示例为 `http://localhost:8080`）。示例 Compose 中 Redis 的地址为 `redis://redis:6379/0`，容器内上传路径为 `/uploads`；可按需配置上传容量、功能开关和 SMTP。
+
+启动后访问 `http://localhost:8080`。上传文件保存在当前目录的 `uploads/`；示例 Compose 未为 Redis 配置持久化卷，正式使用时请根据需要配置持久化和备份。
+
+应用镜像默认信任 Cloudflare 的代理 IP 段和 Docker 网桥代理地址段 `172.17.0.0/24`。如需覆盖，可在 Compose 的 app `environment` 中设置 `TRUSTED_PROXY_IPS`，值为以空格分隔的 IP 地址或 CIDR 网段（参见 `docker-compose.yml` 中的示例）。请及时更新网段，并仅保留可信代理的地址。`CLIENT_IP_HEADERS` 设置 Caddy 用于识别客户端 IP 的请求头，多个请求头以空格分隔，默认为 `CF-Connecting-IP`；请确保受信任代理安全地设置这些请求头。修改环境变量后需重新创建 app 容器。
 
 ## 🏗️ 技术架构
 
@@ -87,7 +87,7 @@ docker compose up -d
 
 ### 后端技术栈
 
-- **Go 1.25.5** - 高性能服务器端语言
+- **Go 1.26.10** - 高性能服务器端语言
 - **Echo** - 高性能 HTTP 框架
 - **Redis** - 缓存和会话存储
 - **Asynq** - 异步任务队列
@@ -98,9 +98,8 @@ docker compose up -d
 
 - **Node.js** - 服务器端运行时
 - **pnpm** - 快速包管理器
-- **Husky** - Git hooks 管理
+- **Lefthook** - Git hooks 管理
 - **Prettier** - 代码格式化
-- **Lint-staged** - 暂存文件检查
 
 ### 存储架构
 
@@ -135,6 +134,7 @@ docker compose up -d
 ├── pkg/                      # Go Workspace 公共模块
 │   ├── geoip/                # IP 地理位置
 │   ├── i18n/                 # 后端国际化
+│   ├── infra/                # 配置、Redis 和队列基础设施
 │   ├── mail/                 # 邮件模板与发送模块
 │   ├── models/               # Redis 数据模型
 │   ├── services/             # 公共服务
@@ -145,39 +145,37 @@ docker compose up -d
 
 ## 🔧 开发指南
 
-### 代码规范
+### 本地开发
 
-- 使用 Prettier 进行代码格式化
-- 使用 Husky + lint-staged 进行提交前检查
-- 遵循 TypeScript 类型安全规范
-
-### 提交规范
+需要 Node.js、pnpm（版本见根目录 `package.json`）、Go 1.26.10 和 Redis。在仓库根目录运行：
 
 ```bash
-# 提交前会自动运行代码格式化
-git add .
-git commit -m "feat: add new feature"
+cp config.example.yaml config.yaml
+# 编辑 config.yaml 并启动 Redis
+pnpm install
+pnpm dev
 ```
 
-### 构建部署
+编辑 `config.yaml`：设置随机密钥，将 `redis.url` 指向本机 Redis（例如 `redis://localhost:6379/0`），并将 `upload.path` 设为本机已存在且可写的目录的绝对路径。前端默认运行在 `http://localhost:5000`，API 默认运行在 `http://localhost:5001`；`site.url` 应与前端访问地址一致。`pnpm install` 的准备脚本会安装 Lefthook hooks 和 Go 的 Air 热重载工具；`pnpm dev` 会生成邮件模板并启动前端、API 和 Worker。图片处理还需要 ImageMagick、pngquant、oxipng、jpegoptim、gifsicle 和 svgo 等工具（参见 [worker/Dockerfile](worker/Dockerfile)）。
+
+### 检查与构建
 
 ```bash
-# 构建前端
-cd front && pnpm run build
-
-# 构建后端 (需要 Go 环境)
-cd backend && go build -o main .
-
-# 构建 Worker
-cd worker && go build -o worker .
+pnpm lint              # 前端类型检查及 Go lint（需要 golangci-lint）
+pnpm test              # 后端和 Worker 测试
+pnpm --dir front build
+(go build -o /tmp/015-backend ./backend)
+(pnpm gen:mail && go build -o /tmp/015-worker ./worker)
 ```
+
+Lefthook 会在提交时格式化暂存的前端和 Go 文件；Go 格式化需要安装 `golangci-lint`。
 
 ## 📝 开发计划
 
 ### 已完成功能 ✅
 
 - 前端计算哈希和秒传
-- 并发切片上传 (使用 Web Worker)
+- 并发切片上传及使用 Web Worker 计算哈希
 - 文件上传/文本上传和分享
 - 支持多文件上传
 - 上传统计页面
@@ -199,7 +197,7 @@ cd worker && go build -o worker .
 
 ## 📄 许可证
 
-本项目采用 AGPLV3 许可证。
+本项目采用 [GNU AGPL v3](LICENSE) 许可证。
 
 ## 🔗 相关链接
 
